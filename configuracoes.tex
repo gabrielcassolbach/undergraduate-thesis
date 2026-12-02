@@ -1,0 +1,151 @@
+\usepackage{bigdelim, booktabs, colortbl, longtable, multirow}
+\usepackage{amssymb, amstext, amsthm, icomma}
+\usepackage{pifont, textcomp, wasysym}
+\usepackage{lipsum}          
+\usepackage{subfig}                  
+\usepackage{pdfpages}           
+\usepackage{xspace}
+\usepackage{xcolor}
+
+\usepackage{comment}
+\usepackage{tikz}
+\usepackage{enumitem}
+\let\AC\relax
+\usepackage[sanserif,full]{complexity}
+
+\newcommand{\cpp}{\texttt{C$++$}}
+\newcommand{\latex}{\LaTeX\xspace}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\bsym}[1]{\boldsymbol{#1}}
+\newcommand{\mr}[1]{\mathrm{#1}}
+\newcommand{\der}{\mr{d}}
+\newcommand{\deri}[2]{\frac{\der #1}{\der #2}}
+\newcommand{\derip}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pare}[1]{\left( #1 \right)}
+\newcommand{\colc}[1]{\left[ #1 \right]}
+\newcommand{\chav}[1]{\left\lbrace #1 \right\rbrace}
+\newcommand{\sen}{\operatorname{sen}}
+\newcommand{\senh}{\operatorname{senh}}
+\newcommand{\tg}{\operatorname{tg}}
+\newcommand{\tgh}{\operatorname{tgh}}
+\newcommand{\seqref}[1]{Equação~\eqref{#1}}
+\newcommand{\meqref}[1]{Equações~\eqref{#1}}
+\newcommand{\citep}[1]{\cite{#1}}
+\newcommand{\citet}[1]{\citeonline{#1}}
+\newcommand{\citepa}[1]{(\citeauthor{#1})}
+\newcommand{\citeta}[1]{\citeauthoronline{#1}}
+\newcommand{\citepy}[1]{(\citeyear{#1})}
+\newcommand{\citety}[1]{\citeyear{#1}}
+
+\newcommand{\Orb}{\operatorname{Orb}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\MKTP}{\mathsf{MKTP}}
+\newcommand{\MCSP}{\mathsf{MCSP}}
+\newcommand{\CONJELT}{\textsc{CONJ-ELT}}
+\newcommand{\DCONJELT}{\textsc{D-CONJ-ELT}}
+
+\usetikzlibrary{arrows.meta}
+
+\newcommand{\fonteTexto}[1]{\renewcommand{\familydefault}{#1}}
+
+\graphicspath{{figuras/}}
+
+\usepackage{glossaries}
+\makeglossaries
+
+\newcommand{\siglaPt}[2]
+{
+ \newglossaryentry{#1}{
+  name=#1,
+  description={#2},
+  first={#2 (#1)},
+  long={#2}
+ }  
+}
+
+\newcommand{\siglaIt}[2]
+{
+ \newglossaryentry{#1}{
+  name=#1,
+  description={\textit{#2}},
+  first={\textit{#2} ({#1})},
+  long={\textit{#2}}
+ }  
+}
+
+\usepackage{tcolorbox}
+
+\newcommand{\caixa}[2]{
+\begin{tcolorbox}[colback=red!5!white,colframe=red!45!white, title = #1, fonttitle=\bfseries]
+#2
+\end{tcolorbox}
+}
+
+\widowpenalty=10000
+\clubpenalty=10000
+
+\setlength{\leftmargini}{1.5cm}
+\setlength{\leftmarginii}{1.5cm}
+
+\newtheoremstyle{meuEstiloDefinicao}
+  {12pt}               
+  {12pt}               
+  {\normalfont}            
+  {}                   
+  {\bfseries}            
+  {.}                  
+  {.5em}               
+  {}                   
+
+
+%\theoremstyle{meuEstiloDefinicao}
+%\newtheorem{definition}{Definição}
+
+\newtheoremstyle{estilo_protocolo}
+  {12pt}{12pt}                        
+  {\normalfont}{}                     
+  {\bfseries}{}                  
+  {.5em}                              
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (\textit{#3})}} 
+
+\theoremstyle{estilo_protocolo}
+
+\newif\ifqedhere
+\newcommand{\meuqed}{\global\qedheretrue\hfill\raisebox{-0.2ex}{$\square$}}
+
+\newenvironment{demonstracao}[1][Demonstração]
+  {\global\qedherefalse\begin{trivlist}\item[\hskip \labelsep {\textit{#1. }}]}
+  {\ifqedhere\else\hfill\raisebox{-0.2ex}{$\square$}\fi\end{trivlist}}
+
+\newtheorem{proto}{Protocolo}
+%\newtheorem{simul}{Simulador}
+%\newtheorem{teorema}{Teorema}
+
+%% --- Algoritmos (Estilo Cormen) ---
+\let\listofalgorithms\relax
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+
+\newtheoremstyle{semnegrito}
+  {\topsep}{\topsep}{\normalfont}{0pt}{\normalfont}{.}{ }{}
+
+\theoremstyle{semnegrito}
+\newtheorem{simul}{Simulador}
+
+
+% Configuração idêntica à edição clássica do Cormen (Editora Campus/LTC)
+\algrenewcommand\algorithmicprocedure{\textbf{algoritmo}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\theoremstyle{definition}
+
+\algtext*{EndProcedure}
+\algtext*{EndFor}
+\algtext*{EndIf}
+\algtext*{EndWhile}

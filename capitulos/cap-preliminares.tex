@@ -1,0 +1,811 @@
+\chapter{Preliminares Técnicas}
+\label{cap:preliminares}
+
+Este capítulo apresenta a fundamentação teórica necessária para o desenvolvimento deste trabalho. O objetivo é estabelecer os conceitos essenciais sobre modelos de prova, probabilidade e classes de complexidade, construindo a base para analisar a relação entre o problema MCSP e os protocolos de Conhecimento Zero.
+    
+\section{Fundamentos de Complexidade Computacional}
+
+   
+%    A formalização matemática dos problemas computacionais nasceu na década de 1960, com os trabalhos pioneiros de \citeonline{cobham1965intrinsic} e \citeonline{hartmanis1965computational}, quando a Teoria da Computação passou a precisar de rigor para classificar a dificuldade das tarefas. Inicialmente, a teoria tratava o universo de entradas de forma ampla, mas o avanço das pesquisas na década de 1980 mostrou que muitos protocolos precisavam de uma restrição e entradas que possuem uma estrutura válida, o que motiva as definições a seguir.  
+
+    A classificação sistemática dos problemas computacionais segundo sua complexidade de tempo e espaço foi impulsionada por trabalhos como os de \citeonline{cobham1965intrinsic} e \citeonline{hartmanis1965computational}. Enquanto os modelos iniciais tratavam o universo de entradas de forma ampla, o desenvolvimento das pesquisas mostrou a necessidade de restringir a análise a entradas com estrutura válida, motivando as definições apresentadas a seguir.
+    
+    \begin{definicao} [Problema Computacional]
+    Um problema computacional é uma tripla
+    $$\Pi = (\mathcal{I}, \mathcal{S}, \rho)$$
+    em que:
+    \begin{itemize}
+        \item $\mathcal{I}$ é um conjunto enumerável, o conjunto das instâncias de $\Pi$;
+        \item $\mathcal{S}$ é um conjunto enumerável, o conjunto das soluções de $\Pi$;
+        \item $\rho \subseteq \mathcal{I} \times \mathcal{S}$ é uma relação binária, a relação que associa a cada instância suas respectivas soluções.
+    \end{itemize}
+    \end{definicao}
+    
+    A fim de compreendermos melhor essa definição, vamos usar o seguinte exemplo: o problema de encontrar a raiz quadrada exata de um número.
+    
+    Seja $\Pi$ o problema da raiz quadrada, o qual mapeamos formalmente na nossa tripla como:
+    \begin{itemize}
+        \item $\mathcal{I}$: o conjunto de todos os números inteiros positivos (o universo de entradas possíveis, ex: $12, 35, 64$);
+        \item $\mathcal{S}$: o conjunto dos números inteiros positivos candidatos a raiz (ex: $s = 8$);
+        \item $\rho$: a relação binária em que $(i, s) \in \rho$ se, e somente se, $s \times s = i$.
+    \end{itemize}
+    
+    Notemos que nem todas as instâncias possuem soluções, o conjunto de soluções para a instância $i = 12$ é vazio, por exemplo. Quando estamos interessados apenas em saber se uma instância admite ou não uma solução, temos um problema de decisão.
+
+    \begin{definicao} [Problema de Decisão]
+        Um problema computacional $\Pi = (\mathcal{I}, \mathcal{S}, \rho)$ é dito um problema de decisão se $\mathcal{S} = \{0, 1\}$ e se $\rho$ é uma função. Neste caso, os elementos de $\rho^{-1}(1)$ são as instâncias positivas de $\Pi$, enquanto os elementos de $\rho^{-1}(0)$ são as instâncias negativas.
+    \end{definicao}
+
+    Para que um algoritmo processe um problema de decisão, suas instâncias costumam ser codificadas como cadeias de símbolos, associando o problema a uma linguagem formal.
+
+    \begin{definicao} [Linguagem Associada a um Problema de Decisão]
+        Sendo $\Pi = (\mathcal{I}, \mathcal{S}, \rho)$ um problema de decisão, $\Sigma$ um alfabeto e $\langle \cdot \rangle : \mathcal{I} \cup \mathcal{S} \rightarrow \Sigma^*$ uma função de codificação, a linguagem associada a $\Pi$ é a linguagem das instâncias positivas de $\Pi$ codificadas, isto é,
+        $$L = \{ \langle x \rangle : x \in \rho^{-1}(1) \}.$$
+    \end{definicao}
+
+    Neste trabalho, utilizaremos uma generalização dos problemas de decisão chamada de problema de promessa. 
+    
+    \begin{definicao} [Problema de Promessa]
+    Um problema de promessa é uma quádrupla
+    $$\Pi = (\mathcal{I}, \mathcal{P}, \mathcal{S}, \rho)$$
+    em que:
+    \begin{itemize}
+        \item $\mathcal{I}$ é um conjunto enumerável, o conjunto das instâncias de $\Pi$;
+        \item $\mathcal{P} \subseteq \mathcal{I}$ é o conjunto da promessa (instâncias válidas), o qual é particionado em dois conjuntos disjuntos $\mathcal{P} = \Pi_S \cup \Pi_N$:
+        \begin{itemize}
+            \item $\Pi_S$ é o conjunto das instâncias ``sim'' (positivas);
+            \item $\Pi_N$ é o conjunto das instâncias ``não'' (negativas);
+        \end{itemize}
+        \item $\mathcal{S}$ é um conjunto enumerável, o conjunto das soluções de $\Pi$;
+        \item $\rho \subseteq \mathcal{P} \times \mathcal{S}$ é uma relação binária que associa as instâncias válidas às suas respectivas soluções, de tal forma que:
+        \[
+        i \in \Pi_S \iff \exists s \in \mathcal{S} \text{ tal que } (i, s) \in \rho
+        \]
+        \[
+        i \in \Pi_N \iff \forall s \in \mathcal{S}, \quad (i, s) \notin \rho
+        \]
+    \end{itemize}
+    \end{definicao}
+    
+    Para ilustrar essa definição, modelamos formalmente o problema de determinar se a raiz quadrada de um quadrado perfeito é um número par:
+    
+    \begin{itemize}
+        \item $\mathcal{I} = \mathbb{Z}^+$, o conjunto de todos os números inteiros positivos (ex: $12, 25, 64$);
+        \item $\mathcal{P} = \{n \in \mathbb{Z}^+ \mid \exists k \in \mathbb{Z}^+ \text{ tal que } k \times k = n\}$, o subconjunto dos quadrados perfeitos, dividido em:
+        \begin{itemize}
+            \item $\Pi_S = \{4, 16, 36, 64, \dots\}$, as instâncias cuja raiz quadrada é par;
+            \item $\Pi_N = \{1, 9, 25, 49, \dots\}$, as instâncias cuja raiz quadrada é ímpar;
+        \end{itemize}
+        \item $\mathcal{S} = \mathbb{Z}^+$, o conjunto dos números inteiros positivos candidatos a raiz;
+        \item $\rho = \{(i, s) \in \mathcal{P} \times \mathcal{S} \mid s \times s = i \text{ e } s \text{ é par}\}$, a relação que valida o problema.
+    \end{itemize}
+    
+
+
+Os problemas de promessa podem ser agrupados em classes de complexidade, dependendo dos recursos computacionais (como tempo e memória) exigidos para sua resolução ou verificação. A classe mais fundamental para denotar problemas de resolução eficiente é a classe P.
+
+\noindent\textbf{Nota de notação.}
+Originalmente, as classes de complexidade são definidas sobre problemas de decisão. Por conveniência e abuso de notação, utilizaremos ao longo deste texto os mesmos símbolos dessas classes para representar suas respectivas versões para problemas de promessa.
+
+\begin{definition}[Máquina de Turing]
+Uma Máquina de Turing é um modelo computacional abstrato dotado de uma fita infinita, um cabeçote de leitura e escrita e uma única função de transição \(\delta\). Uma máquina de Turing \(M\) com uma entrada \(x\) é um dispositivo determinístico que segue a função de transição \(\delta\) a cada passo da computação, de modo que cada configuração possui no máximo uma configuração seguinte. Denotamos por \(M(x)=1\) o evento em que \(M\) aceita a entrada \(x\).
+\end{definition}
+
+Na Teoria da Computação, a noção intuitiva de algoritmo determinístico é formalizada pelo modelo de Máquina de Turing. Assim, afirmar que um problema pode ser decidido por um algoritmo determinístico em tempo polinomial equivale a dizer que existe uma Máquina de Turing que decide qualquer instância \(x\) em um número de passos limitado por um polinômio em \(|x|\).
+
+\begin{definicao}[Classe de Complexidade $\P$]
+$\mathbf{P}$ é a classe dos problemas de decisão que podem ser decididos por uma Máquina de Turing determinística em tempo polinomial.
+\end{definicao}
+
+Além dos problemas que podem ser resolvidos eficientemente (classe $\P$), os trabalhos de \citeonline{cook1971complexity} e \citeonline{levin1973universal}, na década de 1970, destacaram a importância de estudar problemas cujas soluções são fáceis de verificar, mesmo que encontrá-las do zero seja difícil. Essa noção motiva o conceito de prova clássica.
+
+\begin{definicao}[Prova Clássica]
+    Um sistema clássico de prova para um problema de promessa $\Pi$ é dado por um algoritmo de verificação $V$ e um polinômio $p()$, tal que:
+    \begin{enumerate}
+        \item \textit{(Eficiência)}. $V$ executa em tempo polinomial determinístico.
+        \item \textit{(Completude)}. Se $x \in \Pi_S$, então existe um $y$ de tamanho no máximo $p(|x|)$ tal que $V(x, y)$ aceita. A palavra $y$ é chamada de prova (ou testemunha, ou certificado) de x.
+        \item \textit{(Corretude)}. Se $x \in \Pi_N$, então $V(x, y)$ rejeita para cada $y$.
+    \end{enumerate}
+\end{definicao}
+
+\begin{definicao}[Classe de Complexidade $\NP$]
+$\NP$ é a classe de problemas de promessa que possuem provas clássicas, isto é, cujas soluções podem ser verificadas em tempo polinomial determinístico.
+\end{definicao}
+
+Como exemplo de aplicação desses conceitos, consideraremos dois problemas clássicos envolvendo grafos: o Isomorfismo de Grafos ($\GI$) e o Não-Isomorfismo de Grafos ($\GNI$).
+
+\begin{definicao}[Isomorfismo e Não-Isomorfismo de Grafos]
+Dois grafos $G_0 = (V_0, E_0)$ e $G_1 = (V_1, E_1)$ são ditos isomorfos ($G_0 \cong G_1$) se existe uma bijeção $\pi : V_0 \to V_1$ tal que $(u, v) \in E_0 \iff (\pi(u), \pi(v)) \in E_1$. O problema do Isomorfismo de Grafos ($\GI$) consiste em decidir, dado um par $(G_0, G_1)$, se $G_0 \cong G_1$. De forma complementar, o problema do Não-Isomorfismo de Grafos ($\GNI$) consiste em decidir se $G_0 \not\cong G_1$.
+\end{definicao}
+
+Apresentamos abaixo um exemplo de uma prova clássica para $\GI$.
+
+\begin{theorem}
+$\GI \in \NP.$
+\end{theorem}
+\begin{demonstracao}
+Queremos demonstrar que $\GI \in \NP$. Pela definição, precisamos exibir um verificador $V$ e um certificado $y$ que satisfaçam eficiência, completude e corretude. Seja $\Pi = \GI$ e seja $x=(G_0, G_1)$.  
+Definimos a partição do problema da seguinte forma:
+\begin{itemize}
+    \item $\Pi_S$: O conjunto de pares $(G_0, G_1)$ que são isomorfos.
+    \item $\Pi_N$: O conjunto de pares $(G_0, G_1)$ que não são isomorfos.
+\end{itemize}
+
+Neste cenário, a prova $y$ é uma permutação $\pi$ tal que $\pi(G_0) = G_1$. O Verificador $V(x, y)$ satisfaz as três condições da definição:
+
+\begin{enumerate}
+    \item \textit{Eficiência:} O algoritmo $V(x, y)$ aplica a permutação $\pi$ em $G_0$ e compara o resultado com $G_1$. Como ambas as operações podem ser computadas em tempo polinomial, temos o que queríamos.
+    \item \textit{Completude:} Se $x \in \Pi_S$, existe uma permutação $\pi$ real. Quando fornecida como prova $y$, o Verificador constatará a igualdade $\pi(G_0) = G_1$ e aceitará a instância.
+    \item \textit{Corretude:} Se $x \in \Pi_N$, nenhuma permutação existente será capaz de transformar $G_0$ em $G_1$. Portanto, para qualquer $y$ fornecido, a verificação $\pi(G_0) = G_1$ falhará e o Verificador $V$ sempre rejeitará a instância. \meuqed
+\end{enumerate}
+\end{demonstracao}
+
+
+É fundamental observar que estar em $\NP$ não significa, obrigatoriamente, que o problema exige tempo exponencial para ser resolvido. Como um computador que resolve um problema eficientemente também consegue verificar sua resposta de forma eficiente, temos que todo problema na classe P também pertence a $\NP$ ($\P \subseteq \NP$).
+
+Para compararmos a dificuldade relativa entre problemas, utilizamos o conceito de redução em tempo polinomial.
+
+\begin{definicao}[Redução de Karp]
+Dizemos que um problema de promessa $\Pi$ é redutível em tempo polinomial a um problema de promessa $\Pi'$, denotado por $\Pi \le_p \Pi'$, se existe uma função determinística $f$ computável em tempo polinomial tal que:
+\[
+x \in \Pi_S \implies f(x) \in \Pi'_S \qquad \text{e} \qquad x \in \Pi_N \implies f(x) \in \Pi'_N.
+\]
+não sendo exigida condição alguma para entradas fora de $\Pi_S \cup \Pi_N$.
+\end{definicao}
+
+\begin{definicao}[Classe de Complexidade $\NPdificil$]
+Um problema de promessa $\Pi$ pertence à classe $\NPdificil$ se, para todo problema $\Pi' \in \NP$, temos $\Pi' \le_p \Pi$.
+\end{definicao}
+
+
+Um problema $\NPdificil$ não pertence necessariamente à classe $\NP$. Contudo, quando um problema é $\NPdificil$ e também admite verificação eficiente, recebe a seguinte classificação:
+
+\begin{definicao}[Classe de Complexidade $\NPcompleto$]
+Um problema de promessa $\Pi$ pertence à classe $\NPcompleto$ se $\Pi \in \NP$ e $\Pi \in \NPdificil$, isto é,
+\[
+\NPcompleto = \NP \cap \NPdificil.
+\]
+\end{definicao}
+
+Historicamente, observou-se uma aparente dicotomia entre os problemas conhecidos em $\NP$: quase todos pertenciam à classe $\P$ ou eram $\NPcompleto$. Surgiu então a questão de saber se todo problema em $\NP$ estaria necessariamente restrito a um desses dois extremos. Assumindo $\P \neq \NP$, o Teorema de \citeonline{ladner1975structure} respondeu negativamente a essa dúvida ao demonstrar a existência de uma região intermediária de dificuldade, formalizada pela classe $\NPI$.
+
+\begin{definicao}[Classe de Complexidade $\NPI$]
+Assumindo $\P \neq \NP$, definimos a classe NP-Intermediário ($\NPI$) como o conjunto dos problemas de promessa que pertencem a $\NP$, mas não pertencem a $\P$ nem a $\NPcompleto$, isto é,
+\[
+\NPI = \NP \setminus (\P \cup \NPcompleto).
+\]
+\end{definicao}
+
+Um dos candidatos mais estudados a pertencer a $\NPI$ é o problema do Isomorfismo de Grafos ($\GI$). Embora $\GI \in \NP$ e não se conheça um algoritmo determinístico de tempo polinomial para resolvê-lo, também há evidência de que ele não seja $\NPcompleto$.
+
+A relevância da classe $\NPI$ pode ser resumida em dois pontos principais:
+
+\begin{enumerate}
+    \item Sem a Classe NPI, a computação seria dividida em apenas dois extremos: ou o problema é fácil de resolver ($\P$), ou é o mais difícil da classe $\NP$ ($\NPcompleto$). A $\NPI$ mostra que existe um espaço intermediário de dificuldade.
+    \item Muitos sistemas criptográficos dependem de problemas candidatos a $\NPI$ (como a fatoração de inteiros). Eles são difíceis o suficiente para garantir a segurança, mas possuem estrutura matemática que permite construir protocolos avançados, como provas de conhecimento zero.
+\end{enumerate}
+
+Além da redução de Karp, em que uma instância é transformada em uma única instância de outro problema, podemos comparar problemas permitindo que um algoritmo consulte uma sub-rotina externa múltiplas vezes durante sua execução. Para formalizar essa ideia, definimos o conceito de oráculo.
+
+\begin{definition}[Oráculo]
+Um oráculo é um conceito matemático, que não possui correspondência no mundo físico, capaz de decidir, em apenas um passo computacional, instâncias de um dado problema de promessa \textit{O}.
+De forma mais abrangente, no contexto de protocolos interativos, o oráculo também pode computar uma função que recebe o histórico da interação até o momento e retorna, em um único passo, a próxima mensagem enviada por $V$ no protocolo.
+\end{definition}
+
+\begin{definicao}[Redução Oracular via $\mathcal{C}$]
+Seja $\mathcal{C}$ uma classe de complexidade. Dizemos que um problema de promessa $\Pi$ é \emph{oracularmente redutível} a um problema de promessa $\Gamma$ via $\mathcal{C}$ se $\Pi \in \mathcal{C}^{\Gamma}$.
+\end{definicao}
+
+Na notação $\mathcal{C}^{\Gamma}$, o expoente indica que as máquinas que definem a classe $\mathcal{C}$ têm acesso a um oráculo que resolve instâncias de $\Gamma$ em um único passo. Por exemplo, dizemos que $\Pi \in \P^{\mathcal{O}}$ se existe uma máquina de Turing determinística de tempo polinomial com acesso ao oráculo $\mathcal{O}$ que decide $\Pi$.
+
+\section{Probabilidade, Estatística e Classes de Complexidade Aleatorizadas}
+
+Diversos assuntos desta pesquisa requerem que o leitor tenha domínio sobre conceitos básicos de probabilidade e estatística, uma vez que as provas interativas, os protocolos de conhecimento zero e as classes probabilísticas foram estruturados a partir deles. Esta seção apresenta de forma concisa e simplificada essas definições fundamentais. Para um estudo mais aprofundado sobre probabilidade e computação, recomendamos o livro de \citeonline{mitzenmacher2017probability}.
+
+\begin{definicao}[Espaço Amostral e Distribuição de Probabilidade]
+Um espaço amostral $U$ é o conjunto de todos os possíveis resultados de um experimento aleatório. Uma distribuição de probabilidade $p$ em um espaço amostral $U$ é uma função $p : U \rightarrow [0, 1]$ com a propriedade de que $\sum_{s\in U} p(s) = 1$. Uma distribuição $p$ é dita uniforme em um espaço amostral finito $U$ se $p(s) = 1/|U|$ para todo $s \in U$.  
+\end{definicao}
+
+\begin{definicao}[Espaço Finito de Probabilidade e Variável Aleatória]
+Um espaço finito de probabilidade consiste em um espaço amostral finito $U$ e uma distribuição de probabilidade $p$ em $U$. Uma variável aleatória $R$ é um mapeamento do espaço amostral $U$ para um conjunto $T$. A variável aleatória $R$ junto da distribuição uniforme em $U$ induz uma distribuição $p$ em $T$. Neste trabalho, em algumas situações será conveniente nos referirmos à distribuição induzida por $R$ como simplesmente $R$. Para um conjunto $S \subseteq T$ e uma variável aleatória $R$, definimos $\Pr[R \in S] = \sum_{r\in S} \Pr[R = r]$. 
+\end{definicao}
+
+\begin{definicao}[Esperança de uma Variável Aleatória Discreta]
+A esperança de uma variável aleatória discreta $X$, denotada por $\mathbb{E}[X]$, é dada por
+\[
+\mathbb{E}[X] = \sum_{i} i \Pr(X = i),
+\]
+onde o somatório se estende por todos os valores no conjunto de valores assumidos por $X$ (imagem de $X$). 
+\end{definicao}
+
+\begin{definicao}[Ensaio de Poisson]
+Um \emph{ensaio de Poisson} é uma variável aleatória binária $X_i \in \{0, 1\}$ associada a um experimento aleatório que resulta em $1$ (sucesso) com probabilidade $p_i \in [0, 1]$ e em $0$ (fracasso) com probabilidade $1 - p_i$. Dizemos que $X_1, \dots, X_n$ formam uma sequência de ensaios de Poisson independentes quando tais variáveis são mutuamente independentes, podendo possuir probabilidades de sucesso $p_i$ distintas entre si.
+\end{definicao}
+
+Os teoremas a seguir são necesários para analisar os algoritmos que serão apresentados no capítulo de resultados. Esses teoremas são resultados clássicos de Teoria da Probabilidade e foram retirados do livro de \citeonline{mitzenmacher2017probability}.
+
+\begin{teorema}[Linearidade da Esperança]
+\label{linearidade_esperanca}
+Para qualquer coleção finita de variáveis aleatórias discretas $X_1, X_2, \dots, X_n$ com esperanças finitas,
+\[
+\mathbb{E}\left[\sum_{i=1}^{n} X_i\right] = \sum_{i=1}^{n} \mathbb{E}[X_i]
+\tag*{\mbox{\qedsymbol}}
+\]
+%\noindent\hfill\qedsymbol
+\end{teorema}
+
+\begin{teorema}[Lei da Probabilidade Total]
+Sejam $E_1, E_2, \dots, E_n$ eventos mutuamente disjuntos no espaço amostral $\Omega$, e seja $\bigcup_{i=1}^n E_i = \Omega$. Então, para qualquer evento $B$, tem-se:
+\[
+\Pr(B) = \sum_{i=1}^n \Pr(B \cap E_i) = \sum_{i=1}^n \Pr(B \mid E_i) \Pr(E_i).
+\tag*{\mbox{\qedsymbol}}
+\]
+\end{teorema}
+
+\begin{teorema}[Limitante de Chernoff]
+\label{teo:chernoff}
+Sejam $X_1, \dots, X_n$ ensaios de Poisson independentes tais que $\Pr(X_i = 1) = p_i$. Seja $X = \sum_{i=1}^n X_i$ e $\mu = \mathbb{E}[X]$. Para $0 < \delta \le 1$, temos:
+\[
+\Pr\left[|X - \mu| \ge \delta\mu\right] \le 2 \exp\left(-\frac{\mu\delta^2}{3}\right)
+\tag*{\mbox{\qedsymbol}}
+\]
+\end{teorema}
+
+
+
+Embasada nos conceitos probabilísticos descritos acima, a teoria da complexidade passou por uma grande evolução. Até o início da década de 1970, a computação teórica era dominada por modelos estritamente determinísticos, onde cada passo de um algoritmo era fixo e previsível (como na classe $\mathsf{P}$). No entanto, os pesquisadores notaram que a exigência de certeza absoluta limitava a capacidade de resolver problemas difíceis de forma rápida. 
+
+A partir disso, os algoritmos passaram a incorporar escolhas aleatórias durante o processamento. Ao aceitar uma margem de erro controlada matematicamente, problemas que antes pareciam intratáveis puderam ser resolvidos eficientemente. Esse paradigma deu origem às Classes de Complexidade Aleatorizadas (como $\BPP$, $\RP$ e $\ZPP$).
+
+Para a área de provas interativas e Conhecimento Zero, essas classes são absolutamente essenciais. A aleatoriedade é o mecanismo estrutural que permite o funcionamento desses protocolos: ela é usada pelo verificador para desafiar o provador sem previsibilidade, e pelo provador para camuflar o segredo original. É o estudo dessas classes que nos permite formular algoritmos capazes de avaliar problemas complexos, como o Uniforme-ou-Pequeno ($\UoS$).
+
+Abaixo definimos formalmente as principais classes probabilísticas que são fundamentais para este trabalho.
+
+\begin{definition}[Máquina de Turing probabilística]
+Uma Máquina de Turing probabilística é uma máquina de Turing com duas funções de transição \(\delta_0\) e \(\delta_1\). Uma máquina de Turing probabilística \(M\) com uma entrada \(x\) e uma sequência de moedas \(r\in\{0,1\}^*\) é uma máquina de Turing não determinística que segue a função de transição \(\delta_{r_i}\) no \(i\)-ésimo passo, tal que a escolha de cada passo é independente dos passos anteriores. Denotamos por \(\Pr[M(x)=1]\) a probabilidade de \(M\) aceitar \(x\), tomada sobre todas as sequências de moedas \(r\).
+\end{definition}
+
+\begin{definition}[Classe de Complexidade $\RP$]
+$\RP$ (\textit{Randomized Polynomial-Time}) é a classe dos problemas de promessa $\Pi$ para os quais existe um inteiro positivo $c$ e uma máquina de Turing probabilística $M$ de tempo $O(n^c)$ tal que:
+\begin{align*}
+x \in \Pi_S &\implies \Pr_r[M(x, r) = 1] \ge \frac{2}{3} \\[1ex]
+x \in \Pi_N &\implies \Pr_r[M(x, r) = 1] = 0
+\end{align*}
+\end{definition}
+% a classe dos problemas de promessa \Pi para os quais existe um inteiro positivo $c$ e uma máquina de Turing probabilística ...
+\begin{definition}[Classe de Complexidade $\coRP$]
+$\coRP = \{ \overline{\Pi} \mid \Pi \in \RP \}$.
+\end{definition}
+
+\begin{definition}[Classe de Complexidade $\BPP$]
+$\BPP$ (\textit{Bounded-Error Probabilistic Polynomial-Time}) é a classe dos problemas de promessa $\Pi$ para os quais existe um inteiro positivo $c$ e uma máquina de Turing probabilística $M$ de tempo $O(n^c)$ tal que:
+\begin{align*}
+x \in \Pi_S &\implies \Pr_r[M(x, r) = 1] \ge \frac{2}{3} \\[1ex]
+x \in \Pi_N &\implies \Pr_r[M(x, r) = 1] \le \frac{1}{3}
+\end{align*}
+\end{definition}
+
+
+\section{Sistemas de Provas Interativas e Conhecimento Zero}
+
+O modelo de verificação restrito à classe $\NP$ mostrou-se insuficiente para lidar com as novas demandas teóricas da década de 1980, especialmente com o advento da criptografia moderna. O conceito de prova interativa emergiu nesse contexto como uma ruptura paradigmática em 1985, a partir de dois trabalhos independentes que reformularam o conceito de verificação:  \citeonline{goldwasser1989knowledge} introduziram os Sistemas de Provas Interativas, enquanto  \citeonline{babai1985trading} propôs os jogos Arthur-Merlin. Essa transição histórica marcou a aceitação da teoria dos jogos e dos algoritmos probabilísticos no rigor das provas matemáticas, expandindo o modelo clássico para acomodar comunicação e aleatoriedade. A fim de tornar essa formulação precisa, apresentamos a Definição \ref{def:protocolo_interativo}.
+
+%\cite{doutoradovadhan}
+\begin{definicao}[Protocolo Interativo]
+\label{def:protocolo_interativo}
+Um protocolo interativo $(A, B)$ é qualquer par de funções. A interação entre $A$ e $B$ na entrada comum $x$ é definida como o seguinte processo aleatório (denotado como $(A, B)(x)$):
+
+\begin{enumerate}
+    \item Escolha uniformemente moedas aleatórias $r_a$ e $r_b$ (strings binárias infinitas) para $A$ e $B$, respectivamente.
+    \item Repita o seguinte para $i = 1, 2, ...:$
+    \begin{enumerate}
+        \item Se $i$ é ímpar, $m_i = A(x, m_1, ..., m_{i-i}; r_a)$.
+        \item Se $i$ é par, $m_i = B(x, m_1, ..., m_{i-i}; r_b)$.
+        \item Se $m_{i-1} \in \{\text{aceite}, \text{rejeite}, \text{pare}\}$, então termine.
+    \end{enumerate}
+\end{enumerate}
+    \textit{Dizemos que $A$ (ou $B$) aceita (rejeita) se a última mensagem enviada por $A$ (ou por $B$) é "aceite" (ou "rejeite").}
+    \textit{Dizemos que um protocolo é polinomialmente limitado se, na entrada comum $x$, no máximo $p(|x|)$ mensagens são trocadas, sendo que cada uma delas tem tamanho no máximo $p(|x|)$}.
+\end{definicao}
+
+Uma prova interativa é um tipo específico de protocolo interativo, que ocorre entre uma estratégia de prova $P$ sem restrições computacionais e um verificador $V$ limitado polinomialmente.
+
+%\cite{sdroievski2019dissertacao}
+\begin{definicao}[Provas interativas]
+Seja $(P, V)$ um protocolo interativo e seja $\Pi$ um problema de promessa. Dizemos que $(P, V)$ é um sistema de prova interativo para $\Pi$ se as três condições a seguir são respeitadas:
+\begin{enumerate}
+    \item \textit{(Eficiência).} $(P, V)$ é polinomialmente limitado e $V$ é computável em tempo polinomial probabilístico.
+    \item \textit{(Completude).} Se $x \in \Pi_S$, então $V$ aceita com probabilidade pelo menos $\frac{2}{3}$ na interação $(P, V)(x)$.
+    \item \textit{(Corretude).} Se $x \notin \Pi_N$, então para qualquer $P^*$, $V$ rejeita com probabilidade pelo menos $\frac{2}{3}$ na interação $(P^*, V)(x)$.
+\end{enumerate}
+\end{definicao}
+
+Fazendo um paralelo com os conceitos apresentados anteriormente: em uma prova clássica, o verificador apenas confere uma demonstração escrita para ter certeza de que uma afirmação é verdadeira. Já em uma prova interativa, ele conversa com o provador e usa perguntas aleatórias para testá-lo, trocando a certeza absoluta por uma alta probabilidade de acerto.
+
+O conceito de Conhecimento Zero (\textit{Zero-Knowledge)}) foi introduzido no artigo em que \citeonline{goldwasser1989knowledge} formalizaram as provas interativas. A motivação histórica era resolver um problema central da criptografia teórica: como um provador pode convencer um verificador da veracidade de uma afirmação sem revelar nenhuma informação adicional sobre os dados que atestam essa validade.
+
+De forma intuitiva, uma prova de conhecimento zero perfeito é uma prova interativa na qual o verificador $V$, ao final de sua interação com $P$, não obtém nenhuma informação computacional além da validade da afirmação $x \in \Pi_S$, para uma dada instância $x$ do problema de promessa $\Pi$.
+
+Essa situação exige que $P$ só possa enviar mensagens que $V$ poderia ter computado por si próprio em tempo polinomial. Ou seja, se a prova é de fato válida ($x \in \Pi_S$), um algoritmo probabilístico de tempo polinomial deve conseguir produzir mensagens com a mesma distribuição que a das mensagens do protocolo, mesmo sem ter o mesmo poder computacional. Esse algoritmo é chamado de simulador. 
+
+Para formalizar o que significa "não obter informação", precisamos de uma estrutura matemática que registre tudo o que o verificador observa, envia e sorteia durante a execução do protocolo. Essa estrutura é denominada a visão do protocolo interativo.
+
+\begin{definition}[Visão de um protocolo interativo]
+Seja $(A, B)$ um protocolo interativo. A visão de $B$ em relação a $(A, B)$ na entrada comum $x$ é a variável aleatória $\langle A, B \rangle(x) = (m_1, \dots, m_t ; r)$, que consiste em todas as mensagens $m_1, \dots, m_t$ trocadas entre $A$ e $B$ junto da \textit{substring} $r$ de $r_B$ que contém os bits aleatórios que $B$ leu durante a interação.
+\end{definition}
+
+Tendo a visão formalizada como o histórico da conversa, o simulador deve ser capaz de gerar sozinho uma variável aleatória que tenha a mesma distribuição de probabilidade da visão de $V$ em relação a $(P, V)$. Uma forma de definir isso é por meio do conceito de distância estatística.
+
+\begin{definition}[Distância Estatística]
+A distância estatística entre duas distribuições de probabilidade (ou variáveis aleatórias) $X$ e $Y$ definidas sobre o mesmo espaço amostral $U$ é definida como
+$$ \Delta(X, Y) = \max_{S \subseteq U} \{ |\Pr[X \in S] - \Pr[Y \in S]| \}. $$
+\end{definition}
+
+\begin{definition}[Algoritmo útil]
+Um algoritmo probabilístico polinomial $S$ é dito \textit{útil} se, para toda entrada $x$, sua execução sempre termina em tempo polinomial e sua saída pertence ao conjunto $\{0,1\}^* \cup \{\bot\}$, em que $\bot$ representa um símbolo de falha, satisfazendo $\Pr[S(x) = \bot] \leq \frac{1}{2}$. 
+
+Com esses conceitos definidos, podemos formalizar o caso mais simples de conhecimento zero, no qual assumimos que o verificador é honesto.
+\end{definition}
+
+\begin{definition}[Provas de conhecimento zero perfeito com verificador honesto]
+Um sistema de prova interativo $(P, V)$ para um problema de promessa $\Pi$ é dito de \textit{conhecimento zero perfeito para verificadores honestos} se existe um algoritmo probabilístico polinomial útil $S$ tal que, para todo $x \in \Pi_S$ e $k \in \mathbb{N}$:
+\[
+\Delta \left( \tilde{S}(x), \langle P, V \rangle(x) \right) = 0.
+\]
+\end{definition}
+
+\begin{definition}[Classe de Complexidade $\HVPZK$]
+$\HVPZK$ denota a classe de problemas de promessa que possuem provas de conhecimento zero perfeito com verificador honesto.
+\end{definition}
+
+Na prática, a igualdade $\Delta = 0$ dita a segurança absoluta do protocolo. Como o desvio é nulo, a distribuição de tudo o que o verificador observa na interação real é perfeitamente idêntica àquela gerada artificialmente pelo simulador $S$. Isso define matematicamente que o verificador não ganha nenhuma informação nova ou secreta ao conversar com o provador, pois ele poderia ter obtido o mesmo resultado rodando o simulador sozinho.
+
+A fim de exemplificarmos os conceitos teóricos, vamos demonstrar duas provas de conhecimento zero perfeito para verificadores honestos: uma para o problema de Não-Isomorfismo de Grafos e a outra para o problema de Isomorfismo de Grafos. Ou seja, mostraremos que $(\GNI, \GI) \in \HVPZK$.
+
+
+%\}
+
+Antes disso, vale mencionar que ainda não se sabe se $\GNI \in \NP$. Como $\GI$ está evidentemente em $\NP$, segue que $\GNI$ está em $\coNP$, mas não se sabe se ambos estão na interseção $\NP \cap \coNP$. O que se sabe é que $\GNI$ está em $\mathsf{AM}$, uma classe que alguns acreditam ser igual a $\NP$ sob hipóteses fortes de desaleatorização.
+
+\begin{theorem}
+$\GNI \in \HVPZK$.
+\end{theorem}
+
+\begin{demonstracao}
+Queremos demonstrar que $\GNI \in \HVPZK$. Pela definição, precisamos exibir um protocolo interativo que satisfaça eficiência, completude e corretude, além de um simulador útil $S$ com distância estatística nula em relação à visão do verificador honesto.
+
+\leavevmode\\
+\textit{Protocolo utilizado pela prova interativa do problema de não-isomorfismo de grafos:}
+
+\begin{description}[leftmargin=1.5em, labelsep=0.5em]
+    \item[Entrada comum:] Dois grafos $G_0$ e $G_1$.
+    \item[1.] O Verificador escolhe, uniformemente e ao acaso, um bit $b \in \{0, 1\}$ e uma permutação $\sigma$ nos vértices de $G_0$ e $G_1$.
+    \item[2.]O Verificador envia $H = \sigma(G_b)$ ao Provador.
+    \item[3.]O Provador define $c = 0$ caso $G_0 \approx H$, e $c = 1$ caso contrário.
+    \item[4.]O Provador envia $c$ para V.
+    \item[5.]O Verificador verifica se $c = b$; em caso afirmativo, aceita, e caso contrário, rejeita.
+\end{description}
+
+\smallskip
+\textit{(Completude)}
+Seja $x = (G_0, G_1)$. Se $x \in L$, então o Provador sempre conseguirá, no terceiro passo do protocolo, descobrir qual grafo dos grafos da entrada é isomorfo a H. Portanto, $c = b$ para todo caso. Logo, a probabilidade do Verificador aceitar é igual a 1. \nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Corretude)}
+Seja $x = (G_0, G_1)$. Se $x \notin L$, então $G_0 \cong G_1$. Por causa disso, o grafo $H$ que é enviado ao Provador terá a mesma distribuição quando $H = \sigma(G_1)$ e $H = \sigma(G_0)$. Sendo assim, o valor de $b$ (que a estratégia $P^*$ precisa adivinhar) é independente de $H$. Logo, qualquer estratégia de prova terá $\Pr[b=c] \le 1/2$. \nobreak\hfill$\diamond$
+
+
+\smallskip
+\textit{(Conhecimento Zero Perfeito)}
+Apresentamos um simulador $S$ (Simulador~\ref{simul:gni_pzk}) que respeita a definição de conhecimento zero perfeito para verificadores honestos:
+
+\begin{simul}[Simulador de $\GNI$ para $\HVPZK$]
+\label{simul:gni_pzk}
+\leavevmode 
+\begin{description}
+    \item[Entrada:] Dois grafos $G_0$ e $G_1$.
+\end{description}
+
+\begin{enumerate}
+    \item Escolha, uniformemente e ao acaso, um bit $b \in \{0, 1\}$ e uma permutação $\sigma$ nos vértices de $G_b$. Defina $H = \sigma(G_b)$.
+    \item Defina $c = b$.
+    \item Devolva: $(H, b; c, \sigma)$ 
+\end{enumerate}
+\end{simul}
+
+\smallskip
+\textit{(Tempo Polinomial)}
+Nota-se que as operações de $S$ são computáveis em tempo polinomial em relação ao número de vértices. \nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Distância Estatística nula)}
+Por definição, consideramos apenas instâncias positivas $x = (G_0, G_1) \in \Pi_S$. Seja a tupla $(H_s, c_s; \sigma_{s}, b_s)$ a resposta do simulador $S$ e a tupla $(H, c; \sigma, b)$ a visão de $V$ na interação com $P$, queremos demonstrar que elas são identicamente distribuídas. Notemos que $H$ e $H_s$ possuem a mesma distribuição, dado que são obtidos da mesma maneira: uma permutação aleatória em $G_0$ ou $G_1$, em que a probabilidade da escolha de $G_0$ e $G_1$ é a mesma. Isso implica que os bits aleatórios usados para construir $H$ e $H_s$, $b$ e $\sigma$ e $b_s$ e $\sigma_s$, também são distribuídos igualmente. Por fim, temos que os protocolos irão obrigar que o valor de $b$ seja igual ao valor de $c$ (essa é a distribuição da variável $c$) e, da mesma forma, que o valor de $b_s$ seja igual a $c_s$. Logo, c é igualmente distribuída a $c_s$.
+\end{demonstracao}
+
+
+\begin{theorem}
+$\GI \in \HVPZK$.
+\end{theorem}
+
+\begin{demonstracao}
+Queremos demonstrar que $\GI \in \HVPZK$. Pela definição, precisamos exibir um protocolo interativo que satisfaça eficiência, completude e corretude, além de um simulador útil $S$ com distância estatística nula em relação à visão do verificador honesto.
+
+\leavevmode\\
+\textit{Protocolo utilizado pela prova interativa do problema de isomorfismo de grafos}
+
+\begin{description}[leftmargin=1.5em, labelsep=0.5em]
+    \item[Entrada:] Dois grafos $G_0$ e $G_1$.
+    
+    \item[1.] O Provador escolhe, uniformemente e ao acaso, um bit $b \in \{0, 1\}$ e uma permutação $\sigma$ nos vértices de $G_0$ e $G_1$.
+    \item[2.] O Provador envia $H = \sigma(G_b)$ ao Verificador.
+    
+    \item[3.] O Verificador escolhe, uniformemente e ao acaso, um bit $b' \in \{0, 1\}$ e o envia ao Provador.
+    
+    \item[4.] O Provador envia a permutação $\tau$ definida por:
+    \[
+    \tau = \begin{cases} 
+        \sigma, & \text{se } b = b' \\
+        \sigma\pi^{-1}, & \text{se } b = 0 \text{ e } b' = 1 \\
+        \sigma\pi, & \text{se } b = 1 \text{ e } b' = 0 
+    \end{cases}
+    \]
+    onde $\pi$ é uma permutação tal que $\pi(G_0) = G_1$ escolhida pelo Provador.
+
+    \item[5.] O Verificador verifica se $\tau(G_{b'}) = H$. Se a igualdade for satisfeita, aceita; caso contrário, rejeita.
+\end{description}
+
+\smallskip
+\textit{(Completude)}
+ Seja $x = (G_0, G_1)$. Se $x \in L$, notemos que, para qualquer escolha do verificador $b' \in \{0, 1\}$, o provador pode fornecer uma permutação $\tau$ que satisfaça a igualdade $\tau(G_{b'}) = \sigma(G_b)$, fazendo com que o verificador aceite com probabilidade 1. \nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Corretude)}
+Seja $x = (G_0, G_1)$. Se $x \notin L$, então $G_0 \not\cong G_1$. Notemos que, para toda estratégia $P^*$, o provador sempre enviará um grafo $H$ que é isomorfo a apenas um dentre $G_0$ e $G_1$ para o verificador. Isso faz com que a saída de $V$ dependa apenas dos valores de $b$ e $b'$, dado que $H \not\cong G_{b'}$ quando $b \neq b'$. Portanto, a probabilidade do verificador aceitar será igual à probabilidade de $b = b'$, que é $1/2$, o que independe de $P^*$. \nobreak\hfill$\diamond$ 
+
+\smallskip
+\textit{(Conhecimento Zero Perfeito)}
+Apresentamos um simulador $S$ (Simulador~\ref{simul:gi_hvpzk}) que respeita a definição de conhecimento zero perfeito para verificadores honestos:
+    
+\begin{simul}[Simulador de GI para $\HVPZK$]
+\label{simul:gi_hvpzk}
+\leavevmode
+
+\begin{description}
+    \item[Entrada:] Dois grafos $G_0$ e $G_1$.
+\end{description}
+
+\begin{enumerate}
+    \item Escolha, uniformemente e ao acaso, um bit $b'_s \in \{0, 1\}$ e uma permutação $\sigma_s$ nos vértices de $G_0$ e $G_1$ e construa o grafo $H_s = \sigma_s(G_{b'_s})$
+    \item Devolva: $(H_s, b'_s, \sigma_s; b'_s)$
+\end{enumerate}
+\end{simul}
+
+\smallskip
+\textit{(Tempo Polinomial)}
+Nota-se que as operações de $S$ são computáveis em tempo polinomial em relação ao número de vértices.
+\nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Distância Estatística nula)}
+Por definição, consideramos apenas instâncias positivas $x = (G_0, G_1) \in \Pi_S$. Seja a tupla $(H_s, b'_s, \sigma_s; b'_s)$ a saída do simulador e a tupla $(H, b', \tau; b')$ a visão de V na interação com P. Queremos demonstrar que elas são identicamente distribuídas (notação: $(H_s, b'_s, \sigma_s; b'_s) \sim (H, b', \tau; b')$). Notemos que os bits $b$ e $b'$ do protocolo e o bit $b'_s$ do simulador são amostrados com a mesma distribuição, assim como $\sigma$ e $\sigma_s$. Isso implica que $b' \sim b'_s$ e que os grafos $H$ e $H_s$, por serem definidos como $H = \sigma(G_b)$ e $H_s = \sigma_s(G_{b'_s})$, são igualmente distribuídos. Por fim, precisamos demonstrar que $\sigma_s \sim \tau$. Para isso, analisaremos os três casos possíveis para $\tau$, lembrando que $S_n$ denota o conjunto de todas as permutações dos vértices de $G_b$ (onde $n$ é a quantidade de vértices):
+\begin{enumerate}
+    \item $\tau = \sigma$. 
+    Devido ao que foi demonstrado, $\tau = \sigma \sim \sigma_s$, como queríamos; 
+    
+    \item $\tau = \sigma \pi^{-1}$. 
+    Dado que a permutação $\sigma$ é amostrada uniformemente e ao acaso no conjunto de possibilidades $S_n$, e $\pi^{-1}$ é uma permutação fixa, com $\sigma$ e $\pi^{-1}$ sendo eventos independentes, a composição $\sigma \circ \pi^{-1}$ também se distribui uniformemente em $S_n$. Portanto, $\tau \sim \sigma_s$;
+    
+    \item $\tau = \sigma \pi$. 
+    De forma análoga ao caso anterior, a composição de $\sigma$ com a permutação fixa $\pi$ mantém a distribuição uniforme em $S_n$, logo $\tau \sim \sigma_s$. \meuqed
+\end{enumerate}
+\end{demonstracao}
+
+Na realidade, não existe nenhuma garantia de que o verificador seguirá as regras do protocolo de forma honesta, podendo agir de forma desonesta para tentar extrair informações secretas a partir das mensagens recebidas. Para assegurar que o protocolo continue seguro mesmo diante disso, precisamos definir o que é uma prova de conhecimento zero perfeito para verificadores desonestos. 
+
+\begin{definicao}[Provas de conhecimento zero perfeito para verificadores desonestos]
+Um sistema de prova interativo $(P, V)$ para um problema de promessa $\Pi$ é dito de \textit{conhecimento zero perfeito} se, para todo algoritmo probabilístico polinomial $V^*$, existe um algoritmo probabilístico polinomial útil $S$ tal que, para todo $x \in \Pi_S$, $k \in \mathbb{N}$ e $a \in \{0, 1\}^*$:
+\[
+\Delta \left( \tilde{S}[a](x), \langle P, V^*[a] \rangle(x) \right) = 0,
+\]
+sendo $a$ é uma string binária que representa qualquer informação ou pista que o Verificador Desonesto já sabia antes da conversa começar.
+
+%\noindent Observação:  
+\end{definicao}
+
+\begin{observation}
+É necessário demonstrar que a probabilidade de falha do simulador é no máximo $1/2$, o que assegura que o algoritmo execute em tempo polinomial ao enfrentar um verificador desonesto.
+\end{observation}
+
+Essa definição torna-se difícil de respeitar em uma prova matemática, dado que seria necessário mostrar ser possível construir um simulador específico para cada possível verificador desonesto. Uma forma de evitar esse problema é através de simulações de caixa-preta, nas quais um único simulador universal tem acesso ao código de $V^*$ através de um oráculo, denotado por $S^{V^*}$. Dessa forma, o simulador pode invocar o oráculo para obter as respostas de $V^*$ sem precisar conhecer sua estratégia interna, bastando apresentar um único algoritmo capaz de simular a execução com qualquer verificador.
+
+\begin{definition}[Classe de Complexidade $\PZK$]
+$\PZK$ é a classe dos problemas de promessa que possuem provas de conhecimento zero perfeito.
+\end{definition}
+
+\begin{definition}[Provas de conhecimento zero perfeito com simulação do tipo caixa-preta]
+Um sistema de prova interativo $(P, V)$ para um problema de promessa $\Pi$ é dito de \textit{conhecimento zero perfeito com simulação de caixa-preta} se existe um algoritmo probabilístico polinomial útil $S$ tal que, para todo algoritmo probabilístico polinomial $V^*$, $x \in \Pi_S$ e $k \in \mathbb{N}$:
+\[
+\Delta \left( \tilde{S}^{V^*}(x), \langle P, V^* \rangle(x) \right) = 0.
+\]
+\end{definition}
+
+A fim de exemplificar o conceito de simulação por caixa-preta, apresentamos a seguir a demonstração de que $\GI \in \PZK$.
+
+
+
+%\
+
+\begin{theorem}
+$\GI \in \PZK$.
+\end{theorem}
+
+\begin{demonstracao}
+
+Queremos demonstrar que $\GI \in \PZK$. Pela definição, precisamos exibir um sistema de prova interativo e um simulador útil de caixa-preta $S^{V^*}$ com distância estatística nula em relação à visão de qualquer verificador $V^*$.
+
+\leavevmode\\
+\smallskip
+\textit{O protocolo do Verificador Desonesto é o mesmo que o do Verificador Honesto. Assim, não é necessário apresentar as demonstrações da completude e corretude.}
+
+\smallskip
+\textit{(Conhecimento Zero Perfeito)}
+Apresentamos um simulador $S^{V^*}$ (Simulador~\ref{simul:gi_pzk}) que respeita a definição de conhecimento zero perfeito com simulação do tipo caixa-preta:
+
+
+\begin{simul}[Simulador de GI para $\PZK$]
+\label{simul:gi_pzk}
+\leavevmode
+
+\begin{description}
+    \item[Entrada comum:] Dois grafos $G_0$ e $G_1$.
+\end{description}
+
+\begin{enumerate}
+    \item Escolha, uniformemente e ao acaso, um bit $b'_s \in \{0, 1\}$ e uma permutação $\sigma_s$ nos vértices de $G_0$ e $G_1$ e construa o grafo $H_s = \sigma_s(G_{b'_s})$.
+    \item Execute $V^*$ com a entrada $H_s$, obtendo, s.p.g, um bit $b' \in \{0, 1\}$. 
+    \item Se $b' \neq b'_s$, rejeite.
+    \item Devolva: $(H_s, b'_s, \sigma_s)$.
+\end{enumerate}
+\end{simul}
+
+\smallskip
+\textit{(Simulador executa em tempo polinomial)}
+Nota-se que as operações de $S$ são computáveis em tempo polinomial em relação ao número de vértices.
+\nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Distância estatística entre as duas distribuições é igual a zero para qualquer $V^*$)}
+Por definição, consideramos apenas instâncias positivas $x = (G_0, G_1) \in \Pi_S$. Notemos que, quando o simulador \ref{simul:gi_pzk} não falha, a sua saída terá a mesma distribuição que a saída do simulador \ref{simul:gi_hvpzk}. Isso porque, nesse cenário, ambos os simuladores definem as suas saídas como a tupla $(H_s, b'_s, \sigma_s)$, a qual é construída da mesma forma em ambos os casos (a primeira linha dos algoritmos é a mesma). Assim, como já demonstramos que o outro simulador possui a distribuição de saída idêntica à distribuição da visão do verificador, temos o que queríamos. 
+\nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Simulador falha com probabilidade no máximo 1/2)}
+Queremos demonstrar que o $S$ falha com probabilidade no máximo $1/2$. Observemos que a falha do simulador está condicionada aos valores de $b'$ e $b'_s$, sendo que esses bits são obtidos de forma independente. Isso porque, como os grafos são isomorfos e $\sigma_s$ é aleatória, a distribuição do grafo $H_s$ é a mesma independentemente do valor de $b'_s$ e, como $V^*$ recebe apenas $H_s$, a sua saída não depende de $b'_s$. Por causa disso, e considerando que $b'_s$ possui uma distribuição uniforme e que $b'$ segue uma distribuição arbitrária, caracterizada por $P(b'=0) = p$ e $P(b'=1) = 1-p$, em que $p \in [0, 1]$, podemos representar o conjunto de possibilidades de falha ($b' \neq b'_s$) dessa forma:
+
+\begin{figure}[H]
+    \centering
+    \caption{Árvore de decisão da execução simulada para o problema $\GI$.}
+    \label{fig:arvore_gi}
+    \begin{tikzpicture}[
+        level 1/.style={sibling distance=5cm},
+        level 2/.style={sibling distance=2.5cm},
+        every node/.style={align=center}
+    ]
+    \node {Início}
+        child {node {$b' = 0$}
+            child {node {$b'_s = 0$\\ (Sucesso)} edge from parent node[left=3pt] {$1/2$}}
+            child {node {$b'_s = 1$\\ (Falha)} edge from parent node[right=3pt] {$1/2$}}
+            edge from parent node[above left] {$p$}
+        }
+        child {node {$b' = 1$}
+            child {node {$b'_s = 0$\\ (Falha)} edge from parent node[left=3pt] {$1/2$}}
+            child {node {$b'_s = 1$\\ (Sucesso)} edge from parent node[right=3pt] {$1/2$}}
+            edge from parent node[above right] {$1-p$}
+        };
+    \end{tikzpicture}
+\end{figure}
+
+Assim, devido à independência dos eventos, temos que a probabilidade de falha é $p \cdot \frac{1}{2} + (1-p) \cdot \frac{1}{2} = \frac{1}{2}$.
+\vspace{-\baselineskip}
+\end{demonstracao}
+
+\section{Provas Não-Interativas e Conhecimento Zero}
+
+De acordo com \citeonline{doutoradovadhan}, interações são, ao mesmo tempo, algo positivo e negativo para provas de conhecimento zero. Por um lado, elas são um dos componentes que tornam essas provas possíveis. Por outro, em diversas aplicações desses protocolos (como em aplicações criptográficas), as interações são ou muito caras ou inviáveis. 
+
+É possível modificar um pouco o modelo tradicional de provas de conhecimento zero, atingindo a condição de conhecimento zero em um modelo não-interativo. Essa modificação consiste em fazer com que o verificador e o provador tenham acesso a uma string aleatória compartilhada, chamada de string de referência. Além dessa suposição, toda a comunicação consiste em uma mensagem: a prova, que é gerada pelo provador e enviada ao verificador.  
+
+De forma análoga ao caso interativo, a condição de conhecimento zero é formalizada requerendo que um simulador probabilístico de tempo polinomial tenha uma distribuição de saída igual à visão do verificador do sistema de prova $(P, V)$ (que agora consiste na string de referência e na prova enviada por $P$). 
+
+\begin{definition}\label{def:protocolo_nao_interativo}
+Um protocolo não-interativo no modelo de string aleatória compartilhada é um par de algoritmos probabilísticos $(A, B)$ junto de uma função computável em tempo polinomial $l : \{0, 1\}^* \to \mathbb{N}$. A comunicação de $A$ para $B$ na entrada comum $x$, denotada por $(A, B)(x)$, é o seguinte experimento probabilístico:
+\begin{enumerate}
+    \item Selecione a string aleatória compartilhada $\sigma \leftarrow \{0, 1\}^{l(x)}$.
+    \item Seja $m = A(x, \sigma)$.
+    \item A resposta é $B(x, \sigma, m)$.
+\end{enumerate}
+Se a resposta é \textit{aceite} (ou então \textit{rejeite}), dizemos que $B$ aceita (rejeita). Dizemos que $(A, B)$ é polinomialmente limitado se $l(x)$ e $|m|$ são limitados superiormente por um polinômio em $|x|$. A visão de $B$ de $(A, B)(x)$ é a variável aleatória $(\sigma, m)$.
+\end{definition}
+
+As Definições~\ref{def:provas_nao_interativas} e~\ref{def:provas_nao_interativas_cz} apresentam os conceitos de provas não-interativas e provas não-interativas de conhecimento zero. Essas definições são completamente análogas às definições desses conceitos para protocolos interativos.
+
+\begin{definition}[Provas não-interativas]\label{def:provas_nao_interativas}
+Sejam $P$ e $V$ algoritmos probabilísticos e $\Pi$ um problema de promessa. Dizemos que $(P, V)$ é um sistema de prova não-interativo (no modelo de string aleatória compartilhada) para $\Pi$ se as três condições a seguir são respeitadas:
+\begin{enumerate}
+    \item (Eficiência). $(P, V)$ é polinomialmente limitado e $V$ é computável em tempo polinomial.
+    \item (Completude). Se $x \in \Pi_S$, então $V$ aceita com probabilidade pelo menos $2/3$ na interação $(P, V)(x)$.
+    \item (Corretude). Se $x \in \Pi_N$, então para qualquer $P^*$, $V$ rejeita com probabilidade pelo menos $2/3$ na interação $(P^*, V)(x)$.
+\end{enumerate}
+\end{definition}
+
+
+\begin{definition}[Provas não-interativas de conhecimento zero perfeito]\label{def:provas_nao_interativas_cz}
+Um sistema de prova não-interativo $(P, V)$ para um problema de promessa $\Pi$ é dito de \textit{conhecimento zero perfeito} se existe um algoritmo probabilístico polinomial útil $S$ tal que, para todo $x \in \Pi_S$ e $k \in \mathbb{N}$:
+\[\Delta \left( \tilde{S}(x), (P, V)(x) \right) = 0\]
+\end{definition}
+
+\begin{definition}[Classe de Complexidade $\NIPZK$]
+A classe $\NIPZK$ contém os problemas de promessa que possuem provas não-interativas de conhecimento zero perfeito.
+\end{definition}
+
+A intuição por trás da Definição \ref{def:provas_nao_interativas_cz} torna-se mais clara quando observamos a sua aplicação em um problema concreto, como o problema \textit{Uniforme-ou-Pequeno}. Antes de defini-lo formalmente, utilizaremos uma analogia: imagine um álbum, onde cada espaço para colagem está associado a uma figurinha única. Imaginemos que uma impressora tem o poder de produzir todas as figurinhas do álbum e que ela utiliza dois materiais para isso: papel e tinta. Cada vez que ela é acionada, recebe papel e tinta de forma aleatória, processando esses materiais para imprimir uma única figurinha. O problema consiste em decidir entre dois estados: Caso Sim e Caso Não:
+\begin{itemize}
+    \item Caso Sim: A impressora é perfeitamente justa, produzindo todas as figurinhas possíveis com a mesma probabilidade.
+    \item Caso Não: A impressora é defeituosa, produzindo no máximo um terço das figurinhas possíveis.
+\end{itemize}
+
+\begin{definition}[Problema Uniforme-ou-Pequeno]
+Sejam $n, m \in \mathbb{Z}^+$. Dado um circuito booleano de tamanho polinomial $C: \{0, 1\}^n \to \{0, 1\}^m$ que codifica uma distribuição $X$, o objetivo é decidir entre os seguintes casos, sob a promessa de que um deles é verdadeiro:
+\begin{itemize}
+\item $US_Y = \{X : \Delta(X, U_m) = 0\}$
+\item $US_N = \{X : |\text{sup}(X)| \le 2^m/3\}$
+\end{itemize}
+onde $U_m$ denota a distribuição uniforme sobre $\{0, 1\}^m$, e $\text{sup}(X) = \{y \in \{0, 1\}^m : \Pr[X = y] \neq 0\}$
+\end{definition}
+
+Na analogia, $US_Y$ descreve o cenário de uma impressora perfeitamente justa, onde a distribuição $X$ é idêntica à uniforme $U_m$, garantindo que todas as figurinhas do álbum sejam produzidas com a mesma probabilidade. Por outro lado, $US_N$ descreve o cenário de uma impressora defeituosa, cujo suporte, $\text{sup}(X)$, restringe a produção a no máximo um terço das figurinhas, deixando a maior parte do álbum permanentemente inacessível.
+
+Agora, demonstraremos que \textit{Uniforme-ou-Pequeno} $\in \NIPZK$.
+
+%\
+
+\begin{theorem}
+$\UoS \in \NIPZK$.
+\end{theorem}
+
+\begin{demonstracao}
+
+Queremos demonstrar que $\UoS \in \NIPZK$. Pela definição, precisamos exibir um protocolo não-interativo que satisfaça eficiência, completude e corretude, além de um simulador útil $S$ com distância estatística nula em relação à visão do verificador.
+
+\leavevmode\\
+\textit{Protocolo utilizado pela prova não-interativa do problema uniforme-ou-pequeno}
+
+\begin{description}[leftmargin=1.5em, labelsep=0.5em]
+    \item[Entrada comum:] O circuito polinomial $C: \{0, 1\}^n \to \{0, 1\}^m$, que define a distribuição $X$.
+    
+    \item[String Compartilhada:] $\sigma$ consiste em uma string $r \in \{0, 1\}^m$ escolhida uniformemente e ao acaso.
+    
+    \item [Provador:] Seja $B_r = \{ \pi \in \{0, 1\}^n : C(\pi) = r \}$. O provador $P$ escolhe $\pi \in B_r$ uniformemente e ao acaso e envia-o ao Verificador $V$.
+    
+    \item [Verificador:] O verificador verifica se $C(\pi) = r$. Se a igualdade for satisfeita, ele aceita; caso contrário, ele rejeita.
+\end{description}
+
+\smallskip
+\textit{(Completude)}
+Seja $X$ a distribuição definida no protocolo. Se $X \in \text{US}_Y$, o Verificador sempre aceita. Isso porque, como $X$ é uniforme, qualquer valor de $r$ estará associado a um valor de $\pi$, tornando o conjunto $B_r$ não vazio sempre. Dessa forma, o Provador sempre enviará um $\pi \in B_r$ que satisfaz a igualdade $C(\pi) = r$ para $V$.\nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Corretude)}
+Seja $X$ a distribuição definida no protocolo. Se $X \in \text{US}_N$, o Verificador aceita com probabilidade de no máximo $1/3$. Isso porque, como $|\text{sup}(X)| \le \frac{2^m}{3}$, no máximo um terço dos valores possíveis para $r$ estará associado a um valor de $\pi$, tornando o conjunto $B_r$ não vazio com probabilidade de no máximo $1/3$. Dessa forma, a probabilidade do Provador encontrar e enviar um $\pi \in \{0, 1\}^n$ que satisfaz a igualdade $C(\pi) = r$ para $V$ é de no máximo $1/3$.\nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Conhecimento Zero Perfeito)}
+Apresentamos um simulador $S$ (Simulador~\ref{simul:simulador_s}) que respeita a definição de conhecimento zero perfeito não-interativo:
+
+\begin{simul}[Simulador de \textit{Uniforme-ou-Pequeno} para $\NIPZK$]
+\label{simul:simulador_s}
+\leavevmode
+
+\begin{description}
+    \item[Entrada:] O circuito polinomial $C: \{0, 1\}^n \to \{0, 1\}^m$, que define a distribuição $X$.
+\end{description}
+\begin{enumerate}
+    \item Escolha, uniformemente e ao acaso, um valor $\pi' \in \{0, 1\}^n$ e compute $r' = C(\pi')$.
+    \item Devolva: $(\pi', r')$.
+\end{enumerate}
+\end{simul}
+
+\smallskip
+\textit{(Distância Estatística nula)}
+Seja a tupla $(\pi', r')$ a saída do simulador e a tupla $(\pi, r)$ a visão de $V$ na interação com $P$, queremos demonstrar que elas são identicamentes distribuídas.
+Da definição, temos que $X \in \text{US}_Y$. Vamos analisar a probabilidade de ocorrência de uma tupla específica nos dois cenários:
+
+\begin{enumerate}
+    \item Simulador: A tupla $(\pi', r')$ é produzida sorteando-se $\pi' \in \{0,1\}^n$ de forma uniforme e ao acaso, com probabilidade $\Pr[\pi'] = \frac{1}{2^n}$, e definindo-se $r' = C(\pi')$. Como o valor de $r'$ é determinado por $\pi'$, a probabilidade de um par válido específico $(\pi', r')$ tal que $X(\pi') = r'$ é:
+    \[\Pr[(\pi', r')] = \frac{1}{2^n}\]
+
+    \item Protocolo: A tupla $(\pi, r)$ é produzida em duas etapas. Primeiro, a string compartilhada $r \in \{0,1\}^m$ é sorteada com probabilidade $\frac{1}{2^m}$. Em seguida, o Provador sorteia $\pi \in C^{-1}(r)$ de forma uniforme, com probabilidade $\frac{1}{2^{n-m}}$. Isso ocorre porque, pela propriedade de uniformidade, o espaço de entradas de tamanho $2^n$ é distribuído igualmente entre as $2^m$ saídas possíveis, garantindo que o conjunto de pré-imagens de qualquer desafio $r$ possua cardinalidade:
+    \[|C^{-1}(r)| = \frac{2^n}{2^m} = 2^{n-m}\]
+    Assim, a probabilidade de obter esse par específico $(\pi, r)$ é:
+    \[\Pr[(\pi, r)] = \frac{1}{2^m} \times \frac{1}{2^{n-m}} = \frac{1}{2^n}\]
+\end{enumerate}
+Portanto, dado que a saída do simulador sempre é composta por pares $(\pi', r')$, tal que $C(\pi') = r'$, sendo que a probabilidade de cada um desses pares diferentes ocorrer é $\frac{1}{2^n}$ e que a visão do verificador sempre é composta por pares $(\pi, r)$, tal que $C(\pi) = r$, sendo que a probabilidade de cada um desses pares diferentes ocorrer é $\frac{1}{2^n}$, as distribuições da saída do simulador e da visão do verificador são idênticas.\nobreak\hfill$\diamond$
+
+\smallskip
+\textit{(Tempo Polinomial)}
+Nota-se que as operações de $S$ são computáveis em tempo polinomial.
+\end{demonstracao}  
+
+\section{Inversão de Funções e Classes com Oráculo via MCSP}
+
+O Problema da Minimização de Circuitos (MCSP) é um problema central para a Ciência da Computação. Ele foi formulado entre as décadas de 1950 e 1960, impulsionado inicialmente por uma necessidade puramente prática da engenharia de hardware: dada a tabela verdade de uma função (ou seja, seu comportamento esperado), como construir o circuito físico com a menor quantidade possível de portas lógicas? Durante muito tempo, acreditou-se que o problema era apenas uma questão de otimização de circuitos.
+
+
+No contexto moderno e, especificamente, no escopo das provas de Conhecimento Zero, o MCSP ganhou protagonismo por funcionar como uma régua para medir a segurança de protocolos criptográficos. A descoberta de \citeonline{allenderdaszkmcsp} de que um oráculo para o MCSP é capaz de resolver problemas na classe $\text{SZK}$ provou que a dificuldade de esconder informação (Conhecimento Zero) está fundamentalmente atrelada à dificuldade de comprimi-la (MCSP).
+
+\begin{definition}[O Problema de Minimização de Circuitos (MCSP)]
+Este problema de decisão é definido como o conjunto de todos os pares $(\chi_f, s)$, onde $\chi_f \in \{0, 1\}^{2^n}$ denota uma \textit{string} de tamanho $2^n$ correspondente à tabela-verdade da função booleana $f: \{0,1\}^n \to \{0,1\}$ em $n$ variáveis, e $s \in \mathbb{N}$ é um parâmetro de tamanho. Denotamos por $\operatorname{tamanho}(f)$ a complexidade de circuito de $f$, isto é, o menor número de portas lógicas de um circuito booleano que computa $f$. Assim, a linguagem do problema é dada por: 
+\[
+\textsc{MCSP} = \left\{ (\chi_f, s) \;\middle|\; \chi_f \in \{0,1\}^{2^n}, \, s \in \mathbb{N} \text{ e } \operatorname{tamanho}(f) \le s \right\}.
+\]
+\end{definition}
+
+Considere uma função Booleana $f$ de $n = 2$ variáveis ($a$ e $b$). A tabela verdade completa da função é dada por:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc}
+\toprule
+$a$ & $b$ & $f(a, b)$ \\ 
+\midrule
+0 & 0 & 0 \\
+0 & 1 & 0 \\
+1 & 0 & 0 \\
+1 & 1 & 1 \\ 
+\bottomrule
+\end{tabular}
+\end{table}
+
+Assumindo a ordem lexicográfica padrão para as entradas ($00, 01, 10, 11$), a tabela verdade é codificada de forma compacta como a string dos seus valores de saída, denotada por $\chi_f = 0001 \in \{0,1\}^4$.
+
+Dessa forma, dada a tabela verdade $\chi_f = 0001$ e um inteiro $s \in \mathbb{N}$, a instância do problema é o par $(\chi_f, s) = (0001, s)$.
+
+Como a função $f(a,b) = a \land b$ pode ser computada por um circuito formado por uma única porta $\text{AND}$ (tamanho $1$), temos que:
+\begin{itemize}
+    \item $(0001, 1) \in \textsc{MCSP}$, pois existe um circuito de tamanho $\le 1$.
+    \item $(0001, 0) \notin \textsc{MCSP}$, pois não existe um circuito de tamanho $0$ que a computa.
+\end{itemize}
+
+Do ponto de vista da complexidade computacional, embora $\MCSP$ pertença claramente à classe $\NP$, ainda é um problema em aberto determinar se $\MCSP \in \P$ ou se é $\NPcompleto$. Apesar de evidências de que reduções tradicionais enfrentam barreiras significativas para provar sua completude, existem resultados e conjecturas na literatura, como os de \citeonline{hirahara2023np}, que apontam para a $\NP$-completude do problema.
+
+Um dos motivos pelo qual $\MCSP$ é um problema importante reside na sua relação com a inversão de funções, o que é fundamental para a criptografia. Isso porque a segurança da criptografia moderna repousa na existência de Funções Unidirecionais: funções fáceis de computar em uma direção, mas difíceis de inverter. Se representarmos uma dessas funções por um circuito $C$, o ato de quebrar a sua segurança resume-se ao problema de inversão de circuitos: dada uma saída $y = C(r)$, encontrar a entrada $r$ que a originou.
+
+A conexão entre a minimização e a inversão foi estabelecida por \citeonline{kabanets1999circuit}, que demonstraram que $\MCSP$  permite fatorar inteiros eficientemente (quebrando funções candidatas a unidirecionais baseadas nesse problema). Aprofundando essa relação para cenários gerais, \citeonline{allender2001power} provaram que um oráculo para o $\MCSP$ é suficiente para inverter qualquer circuito booleano em tempo polinomial probabilístico:
+
+\begin{teorema}[Inversão por $\MCSP$]
+\label{inv:mcsp}
+Existe uma máquina de Turing probabilística $N$ de tempo polinomial e um polinômio $q(n)$ tal que, dado um circuito $C: \{0,1\}^n \to \{0,1\}^m$, uma amostra $y = C(r)$ (com $r \in \{0,1\}^n$ uniforme) e moedas internas $s \in \{0,1\}^{p(n)}$, a máquina $N^{\MCSP}(C, y, s)$ obtém uma pré-imagem $z \in \{0,1\}^n$ satisfazendo $C(z) = y$ com probabilidade:
+\begin{align*}
+\Pr_{r, s} \left[ C\left( N^{\MCSP}(C, C(r), s) \right) = C(r) \right] &\ge \frac{1}{q(n)}
+\tag*{\mbox{\qedsymbol}}
+\end{align*}
+\end{teorema}
+
+O teorema acima demonstra que uma máquina de Turing probabilística pode realizar a inversão de funções quando equipada com o oráculo $\MCSP$, caracterizando uma redução oracular. Aplicando esse mesmo conceito às classes probabilísticas que definimos anteriormente, chegamos às classes estendidas que serão utilizadas nos resultados deste trabalho:
+
+\begin{definition}[Classe de Complexidade $\RP^{\MCSP}$]
+$\RP^{\MCSP}$ é a classe dos problemas de promessa $\Pi$ para os quais existe um inteiro positivo $c$ e uma máquina de Turing probabilística $M$ de tempo $O(n^c)$ com acesso a um oráculo $\MCSP$, tal que:
+\begin{align*}
+x \in \Pi_S &\implies \Pr_r\left[M^{\MCSP}(x, r) = 1\right] \ge \frac{2}{3} \\[1ex]
+x \in \Pi_N &\implies \Pr_r\left[M^{\MCSP}(x, r) = 1\right] = 0
+\end{align*}
+\end{definition}
+
+\begin{definition}[Classe de Complexidade $\BPP^{\MCSP}$]
+$\BPP^{\MCSP}$ é a classe dos problemas de promessa $\Pi$ para os quais existe um inteiro positivo $c$ e uma máquina de Turing probabilística $M$ de tempo $O(n^c)$, com acesso a um oráculo $\MCSP$, tal que:
+\begin{align*}
+x \in \Pi_S &\implies \Pr_r\left[M^{\MCSP}(x, r) = 1\right] \ge \frac{2}{3} \\[1ex]
+x \in \Pi_N &\implies \Pr_r\left[M^{\MCSP}(x, r) = 1\right] \le \frac{1}{3}
+\end{align*}
+\end{definition}
+

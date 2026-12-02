@@ -1,0 +1,122 @@
+\documentclass[
+    12pt,
+    a4paper,
+    oneside,
+    openright,
+    sumario = abnt-6027-2012,
+    chapter = TITLE,
+    pretextualoneside,
+    fontetimes,
+    semrecuonosumario,
+    usemakeindex,
+    pardeassinaturas,
+    english,
+    french,
+    spanish,
+    brazil,
+]{utfpr}
+
+\input{configuracoes}
+\input{./variaveis}
+
+\makeindex
+\makeglossaries
+
+\usepackage{import}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, positioning}
+\usepackage{tcolorbox} 
+
+\input{./PreTexto/entradas-siglas}
+\input{./PosTexto/entradas-glossario}
+
+\makenomenclature
+
+\makeatletter
+\let\HyOrg@tocline\Hy@tocline
+\def\Hy@tocline#1#2#3#4#5#6#7{%
+  \HyOrg@tocline{#1}{#2}{#3}{#4}{#5}{#6}{}%
+}
+\makeatother
+
+
+\usepackage{amsthm}
+
+% CONTADOR UNIVERSAL
+% 1. Estilo em itálico (Teoremas, Lemas, Proposições, Corolários)
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[chapter] % Contador mestre (ex: Teorema 2.1)
+\newtheorem{proposicao}[teorema]{Proposição}
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{corolario}[teorema]{Corolário}
+
+% 2. Estilo em texto normal (Definições, Observações, Simuladores)
+\theoremstyle{definition}
+\newtheorem{definicao}[teorema]{Definição}
+\newtheorem{observacao}[teorema]{Observação}
+\newtheorem*{observation}{Observação}
+% Aliases
+\newenvironment{theorem}{\begin{teorema}}{\end{teorema}}
+\newenvironment{definition}{\begin{definicao}}{\end{definicao}}
+\setlist[description]{font=\normalfont\itshape}
+\begin{document}
+
+    % macros for problems:
+    %\newlang{\GI}{GI}
+    \newlang{\GNI}{GNI}
+    \newclass{\ZK}{ZK}
+    \newclass{\HVPZK}{HVPZK}
+    \newcommand{\NPdificil}{\NP\text{-dif\'{\i}cil}\xspace}
+    \newcommand{\NPcompleto}{\NP\text{-completo}\xspace}
+    \newlang{\UoS}{US}
+    
+        
+    \makeatletter
+    \hypersetup{
+      draft=true,
+     bookmarks=false
+    }
+    
+    \let\hyper@linkstart\@gobbletwo
+    \let\hyper@linkend\@empty
+    \let\hyper@anchorstart\@gobble
+    \let\hyper@anchorend\@empty
+    \makeatother
+
+    
+    \pretextual
+    \coverpageone
+    \coverpagetwo
+    \clearpage
+    \setcounter{page}{2}
+    
+    \incluirlistadeacronimos{none}%% Opções: "glossaries" (pacote) ou "file" (arquivo) ou "none"
+    \incluirlistadesimbolos{none}%% Opções: "nomencl" (pacote) ou "file" (arquivo) ou "none" 
+    \incluirlistadefiguras
+    \incluirsumario
+    
+    \textual
+    \input{./PreTexto/resumo}
+    \input{./PreTexto/abstract}
+    \input{./capitulos/cap-introducao}
+    \input{./capitulos/cap-preliminares}
+    \input{./capitulos/cap-desenvolvimento}
+    \input{./capitulos/cap-conclusoes}
+    
+    \postextual
+    
+    \arquivosdereferencias{main}
+    
+    \renewcommand{\ABNTEXchapterfont}{\bfseries}
+    \renewcommand{\ABNTEXchapterfontsize}{\normalsize}
+    \renewcommand{\thechapter}{\Alph{chapter}} % Letra ao invés de número
+    \renewcommand{\chaptername}{Apêndice} % Muda a palavra "Capítulo" para "Apêndice"
+    
+    \begin{arquivosdeapendices}
+    \end{arquivosdeapendices}
+    
+    \begin{arquivosdeanexos}
+    \end{arquivosdeanexos}
+    
+\end{document}
+

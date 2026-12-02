@@ -1,0 +1,21 @@
+\begin{tikzpicture}[baseline=(current bounding box.center), node distance=2.5cm]
+    % --- Domínio (D) ---
+    \node[ellipse, draw, thick, minimum width=2.0cm, minimum height=3.5cm] (D) {};
+    \node[above=0.1cm of D.north] {$D$};
+    
+    \node (d1) at ([yshift=0.5cm]D.center) {$r'$};
+    \node (d2) at ([yshift=-0.5cm]D.center) {$r$};
+
+    % --- Contradomínio (CD) ---
+    \node[ellipse, draw, thick, minimum width=2.0cm, minimum height=3.5cm, right=of D] (CD) {};
+    \node[above=0.1cm of CD.north] {$\mathcal{CD}$};
+    
+    \node[circle, draw, fill=red!15, thick, inner sep=3pt] (c1) at (CD.center) {$y$};
+
+    % --- Setas do Circuito (Para frente) ---
+    \draw[->, thick, shorten >=3pt, shorten <=3pt, black!30] (d1) -- (c1);
+    \draw[->, thick, shorten >=3pt, shorten <=3pt, black!30] (d2) -- (c1);
+
+    % --- Seta do Inversor N^{MCSP} ---
+    \draw[<-, thick, dashed, red!70!black, shorten >=3pt, shorten <=3pt] (d1) to[bend left=35] node[above, font=\footnotesize] {$N^{\mathsf{MCSP}}(C, y, s)$} (c1);
+\end{tikzpicture}

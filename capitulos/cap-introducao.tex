@@ -1,0 +1,80 @@
+%%%% CAPÍTULO 1 - INTRODUÇÃO
+
+%% Título e rótulo de capítulo (rótulos não devem conter caracteres especiais, acentuados ou cedilha)
+\chapter{Introdução}\label{cap:introducao}
+
+\noindent\begin{tabular}{|p{0.96\textwidth}}
+\small
+\textbf{Nota introdutória.} Neste TCC estão sendo realizadas pesquisas sobre a mesma área de estudo em colaboração com outros dois estudantes, Rodrigo Yamauchi e Henrique Bubniak, embora cada um dos três TCCs tenha um enfoque final diferente.
+
+\medskip
+Durante a elaboração deste trabalho, utilizou-se a ferramenta de Inteligência Artificial Generativa Gemini (plano Google AI Plus) para revisão de trechos do texto, criação de imagens, tradução de texto para código LaTeX e formatação de referências. O autor declara que todo o conteúdo gerado foi integralmente revisado e validado, assumindo total responsabilidade pela precisão, integridade ética e originalidade do resultado final.
+\end{tabular}
+\vspace{1em}
+
+\section{Contextualização}
+
+No contexto da Ciência da Computação, determinamos a veracidade de uma afirmação por meio da apresentação de uma prova.
+
+Para ilustrar esse processo, consideremos um dos problemas fundamentais na Teoria dos Grafos: o problema de Isomorfismo de Grafos. Suponhamos que queremos determinar se os dois grafos $G_0$ e $G_1$ da Figura \ref{fig:grafos_isomorfos} representam a mesma estrutura relacional:
+
+\begin{figure}[H]
+    \centering
+    \caption{Exemplo de dois grafos isomorfos.}
+    \label{fig:grafos_isomorfos}
+    \begin{tikzpicture}[scale=0.8, every node/.style={circle,draw,minimum size=6mm,inner sep=0pt}]
+        % Grafo G0
+        \node (a) at (0,1) {$v_1$};
+        \node (b) at (-0.8,0) {$v_2$};
+        \node (c) at (0.8,0) {$v_3$};
+        \draw (a) -- (b);
+        \draw (b) -- (c);
+        \draw (c) -- (a);
+        \node[draw=none] at (0,-0.8) {$G_0$};
+    
+        % Grafo G1 (deslocado à direita e rotulado diferente)
+        \begin{scope}[shift={(4,0)}]
+            \node (u) at (0,1) {$u_2$};
+            \node (v) at (-0.8,0) {$u_3$};
+            \node (w) at (0.8,0) {$u_1$};
+            \draw (u) -- (v);
+            \draw (v) -- (w);
+            \draw (w) -- (u);
+            \node[draw=none] at (0,-0.8) {$G_1$};
+        \end{scope}
+    \end{tikzpicture}
+\end{figure}
+
+Para provar que $G_0$ é isomorfo a $G_1$ (denotado matematicamente por $G_0 \cong G_1$), apresentamos um certificado: o mapeamento exato que transforma $G_0$ em $G_1$. Com esse mapeamento em mãos, um algoritmo pode checar de forma eficiente (em tempo polinomial) se a estrutura foi preservada, validando a prova.
+
+Notemos que existem duas entidades nesse processo: uma entidade que cria a demonstração e outra que a verifica, validando-a ou rejeitando-a. Usualmente, uma prova revela muito mais informações do que o mero fato da afirmação ser verdadeira. Utilizando o exemplo acima, quem verifica a prova adquire um conhecimento muito maior (o mapeamento exato) do que uma simples resposta binária (sim ou não) para $G_0 \cong G_1$.
+
+Diante desse cenário, \citeonline{goldwasser1989knowledge} notaram que seria muito útil, para diversas aplicações (como as da área de criptografia abordadas por \citeonline{KatzLindell2014}) e para o desenvolvimento da Teoria da Computação, provar algo sem revelar nenhuma informação sobre a demonstração além do fato de que a afirmação é verdadeira. Assim, foram criadas as Provas de Conhecimento Zero, que podem ser definidas de forma simplificada como protocolos que convencem um verificador de que uma afirmação é verdadeira sem revelar nenhum conhecimento adicional além da própria validade da afirmação. Como exemplo, considere um cenário em que Alice quer se autenticar em um sistema. Para tanto, ela precisa provar a afirmação ``Eu sou Alice''. No entanto, ela não quer revelar nenhuma informação adicional para o sistema, pois, se essa informação for interceptada, uma outra pessoa, Eve, poderia, de posse dessa informação, também conseguir se autenticar no sistema.
+ 
+Enquanto a pergunta sobre $G_0$ e $G_1$ representa uma afirmação específica (instância), a generalização desse desafio para quaisquer dois grafos define um Problema Computacional. A natureza e a dificuldade de lidar com as provas pode variar drasticamente de um problema para outro. Por isso, na Teoria da Computação, não os estudamos isoladamente. Eles são classificados e agrupados em categorias baseadas no esforço computacional necessário para resolvê-los ou validá-los, dando origem ao conceito de Classes de Complexidade.
+
+Dessa forma: quando agrupamos os problemas computacionais que possuem Provas de Conhecimento Zero, definimos a classe de complexidade $\ZK$; quando agrupamos os problemas computacionais cujas provas podem ser verificadas de forma eficiente, definimos a classe de complexidade $\NP$; quando agrupamos os problemas computacionais que podem ser resolvidos em tempo eficiente, definimos a classe de complexidade $\P$. 
+
+A relação entre essas classes motiva a pergunta mais famosa da Ciência da Computação: se é fácil verificar uma prova (o problema computacional está em $\NP$), também é obrigatoriamente fácil encontrar a solução do zero (o problema computacional está em $\P$)? Ou seja, $\P = \NP$? Conforme \citeonline{papadimitriou93} e \citeonline{arora09} apontam, a maioria dos pesquisadores acredita que não. Assumindo que $\P \neq \NP$, o universo da computação não se divide de forma binária entre problemas fáceis (i.e.~em $\P$) e problemas difíceis (i.e.$\NPcompleto$). O Teorema de \citeonline{ladner1975structure} estabelece que existe um ``meio do caminho`` : uma zona habitada por problemas de dificuldade intermediária (a classe NP-Intermediário, ou $\NPI$), sendo o Isomorfismo de Grafos um dos seus principais candidatos. Como os problemas que admitem provas de Conhecimento Zero ($\ZK$) também parecem estar nessa região, estudar a relação entre $\ZK$ e $\NPI$ tornou-se uma forma interessante de mapear a fronteira entre o que é fácil e o que é intratável.
+
+O estudo dessas classes tem implicações que vão além da teoria pura. Na prática, como discutido por \citeonline{KatzLindell2014}, os protocolos de conhecimento zero formam a base matemática de sistemas criptográficos modernos, garantindo a preservação de privacidade em autenticações e a integridade de redes descentralizadas (\textit{blockchains}), como apresentado por \citeonline{BenSasson2014Zerocash}. Portanto, investigar a complexidade desses protocolos e sua relação com a classe NPI não é apenas interessante para a Computação Teórica; é um passo essencial para compreender os limites práticos entre o que é possível computar de forma eficiente e o que é possível manter em segredo.
+
+\section{Problema}
+
+Como vimos, o problema de Isomorfismo de Grafos ($\GI$) é um clássico candidato a habitar a classe NP-Intermediário ($\NPI$). Outro problema histórico candidato a essa classe é o Problema de Minimização de Circuitos (MCSP de \textit{Minimum Circuit Size Problem}, em inglês). Imagine receber uma tabela com todas as entradas e saídas de um sistema e ter que descobrir qual é o menor circuito lógico capaz de calculá-la. Em essência, o MCSP é um desafio fundamental sobre encontrar padrões e comprimir informações de forma otimizada.
+
+Por sua vez, os protocolos de conhecimento zero dividem-se em três níveis de segurança: Computacional ($\CZK$, contra adversários limitados computacionalmente), Estatística ($\SZK$, que podem revelar pouquíssima informação) e Perfeita ($\PZK$, que não vazam nenhuma informação). O foco deste trabalho é a classe $\PZK$, especificamente no seu modelo não-interativo ($\NIPZK$).
+
+Todo o desenvolvimento desta pesquisa é diretamente inspirado pelo trabalho de \citeonline{allenderdaszkmcsp}. Esses pesquisadores demonstraram que problemas computacionais que estão em $\SZK$ podem ser resolvidos eficientemente com o auxílio do problema MCSP. O artigo provou que um algoritmo capaz de resolver MCSP de forma eficiente também seria capaz de quebrar a segurança dos protocolos da classe $\SZK$. Isso demonstra que a dificuldade matemática de esconder informação e a de comprimi-la estão intimamente ligadas.
+Essa ponte matemática entre conhecimento zero e a classe NP-Intermediário serviu como a base fundamental que impulsionou este trabalho. 
+
+Inspirado nessa conexão, o objetivo deste trabalho é investigar o impacto do MCSP sobre a classe do Conhecimento Zero Perfeito ($\PZK$). Para isso, focamos no problema Uniforme-ou-Pequeno (US). A escolha do US justifica-se por ele ser o problema estrutural básico que fundamenta e define a classe $\PZK$ no modelo não-interativo ($\NIPZK$). O US consiste exatamente no desafio de distinguir se a distribuição das saídas de um circuito é perfeitamente uniforme ou restrita (pequena). Assim, a pesquisa resume-se à seguinte pergunta central: \textit{o acesso a um oráculo para o MCSP é suficiente para decidir o problema Uniforme-ou-Pequeno por meio de algoritmos probabilísticos eficientes?}
+
+\section{Estrutura do Trabalho}
+Para além desta introdução, o restante deste trabalho está organizado da seguinte forma:
+
+\begin{itemize}
+    \item No Capítulo 2, apresentamos a base teórica indispensável para o desenvolvimento deste trabalho. O capítulo revisa a teoria de complexidade computacional (incluindo problemas de promessa e as classes $\P$ e $\NP$), o Teorema de Ladner e a classe $\NPI$, além de introduzir formalmente os sistemas de provas interativas e não-interativas de conhecimento zero, o problema de Isomorfismo de Grafos, o problema MCSP e as ferramentas probabilísticas necessárias.
+    \item No Capítulo 3, expomos a contribuição central da pesquisa: uma análise da complexidade do problema Uniforme-ou-Pequeno ($\UoS$) em relação ao problema $\text{MCSP}$. %removido.
+    \item No Capítulo 4, sintetizamos as principais descobertas obtidas ao longo da investigação, discutindo suas implicações para a teoria da complexidade e apontando direções para trabalhos futuros.
+\end{itemize}

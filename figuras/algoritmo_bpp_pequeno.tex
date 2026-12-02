@@ -1,0 +1,32 @@
+\begin{tikzpicture}[baseline=(current bounding box.center), node distance=4cm]
+
+    % --- Domínio (D) ---
+    \node[ellipse, draw, thick, minimum width=2.2cm, minimum height=4.2cm] (D) {};
+    \node[above=0.1cm of D.north] {$D$};
+
+    % --- Contradomínio (CD) - Caso Small ---
+    \node[ellipse, draw, thick, minimum width=2.2cm, minimum height=4.2cm, right=of D] (CD) {};
+    \node[above=0.1cm of CD.north] {$\mathcal{CD}$};
+
+    % Região da Imagem (Pequena, na parte inferior)
+    \node[ellipse, fill=red!10, minimum width=1.6cm, minimum height=1.6cm] (Im) at ([yshift=-0.8cm]CD.center) {};
+    \node[font=\footnotesize, red!60!black] at ([yshift=0cm]Im.center) {$\text{Im}(C)$};
+
+    % Pontos: r' (no domínio), y (sorteado fora), C(r') (resultado real dentro da imagem)
+    \node[circle, fill=black, inner sep=1.2pt, label=left:{$r'$}] (r) at ([yshift=0.5cm]D.center) {};
+    \node[circle, fill=black, inner sep=1.2pt, label=right:{$y$}] (y) at ([yshift=1.2cm]CD.center) {};
+    \node[circle, fill=black, inner sep=1.2pt] (ylinha) at ([yshift=-1.0cm]CD.center) {};
+
+    % --- Passo 1: Sorteio no Contradomínio (Cai no vazio) ---
+    \node[right=1.2cm of y, font=\small\bfseries, black!70] (step1) {1. Sorteia};
+    %\draw[->, thick, black!70, shorten >=3pt] (step1) -- (y);
+
+    % --- Passo 2: Oráculo acha r' (curva até y) ---
+    \draw[<-, thick, dashed, red!70!black, shorten >=3pt, shorten <=3pt] 
+        (r) to[bend left=30] node[above, font=\small] {2. $N^{\mathsf{MCSP}}$ retorna $r'$} (y);
+
+    % --- Passo 3: Verificação do Algoritmo falha (curva até C(r')) ---
+    \draw[->, thick, dashed, red!70!black, shorten >=3pt, shorten <=3pt] 
+        (r) to[bend right=15] node[below, font=\small] {3. Verifica $C(r') \neq y$} (ylinha);
+
+\end{tikzpicture}

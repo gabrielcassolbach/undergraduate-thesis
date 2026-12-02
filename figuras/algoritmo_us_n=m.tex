@@ -1,0 +1,25 @@
+\begin{tikzpicture}[baseline=(current bounding box.center), node distance=2.5cm]
+    % --- Domínio (D) ---
+    \node[ellipse, draw, thick, minimum width=2.0cm, minimum height=3.5cm] (D) {};
+    \node[above=0.1cm of D.north] {$D$};
+    
+    \node (d1) at ([yshift=0.6cm]D.center) {$r'$};
+    \node (d2) at ([yshift=-0.6cm]D.center) {$r$};
+
+    % --- Contradomínio (CD) ---
+    \node[ellipse, draw, thick, minimum width=2.0cm, minimum height=3.5cm, right=of D] (CD) {};
+    \node[above=0.1cm of CD.north] {$\mathcal{CD}$};
+    
+    \node[circle, draw, fill=red!15, thick, inner sep=3pt] (c1) at (CD.center) {$y$};
+
+   % --- Passo 1: Sorteio ---
+    \node[left=0.4cm of d2, thick, font=\footnotesize, black!40] (step1) {1. Sorteia};
+    \draw[->, thick, black!70] (step1) -- (d2);
+    
+    % --- Passo 2: Cálculo para frente ---
+    \draw[->, thick, shorten >=3pt, shorten <=3pt, black!40] (d2) to[bend left=15] node[above, font=\footnotesize, black] {2. $y = C(r)$} (c1);
+
+    % --- Passo 3: Inversão / Busca de colisão ---
+    \draw[<-, thick, dashed, red!70!black, shorten >=3pt, shorten <=3pt] (d1) to[bend left=25] node[above, font=\footnotesize] {3. Acha $r' \neq r$} (c1);
+   
+\end{tikzpicture}

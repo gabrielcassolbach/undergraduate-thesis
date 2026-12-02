@@ -1,0 +1,21 @@
+\begin{tikzpicture}[baseline=(current bounding box.center), node distance=2.5cm]
+    \node[ellipse, draw, thick, minimum width=2.0cm, minimum height=3.5cm] (D) {};
+    \node[above=0.1cm of D.north] {$D$};
+    \node (d1) at ([yshift=0.9cm]D.center) {$00$};
+    \node (d2) at ([yshift=0.3cm]D.center) {$01$};
+    \node (d3) at ([yshift=-0.3cm]D.center) {$10$};
+    \node (d4) at ([yshift=-0.9cm]D.center) {$11$};
+
+    \node[ellipse, draw, thick, minimum width=2.0cm, minimum height=3.5cm, right=of D] (CD) {};
+    \node[above=0.1cm of CD.north] {$\mathcal{CD}$};
+    \node (c1) at ([yshift=0.9cm]CD.center) {$00$};
+    \node (c2) at ([yshift=0.3cm]CD.center) {$01$};
+    \node (c3) at ([yshift=-0.3cm]CD.center) {$10$};
+    \node (c4) at ([yshift=-0.9cm]CD.center) {$11$};
+
+    % Colisões distribuídas
+    \draw[->, thick, shorten >=3pt, shorten <=3pt] (d1) -- (c1);
+    \draw[->, thick, shorten >=3pt, shorten <=3pt] (d2) -- (c1);
+    \draw[->, thick, shorten >=3pt, shorten <=3pt] (d3) -- (c1);
+    \draw[->, thick, shorten >=3pt, shorten <=3pt] (d4) -- (c1);
+\end{tikzpicture}

@@ -1,0 +1,36 @@
+\begin{tikzpicture}[baseline=(current bounding box.center), node distance=4.5cm]
+
+    % ================= CASO UNIFORME =================
+    \node[ellipse, draw, thick, minimum width=2.2cm, minimum height=4.2cm] (CD1) {};
+    \node[above=0.1cm of CD1.north] {$\mathcal{CD}$ (Caso Uniforme)};
+    
+    % Imagem preenchendo o CD
+    \node[ellipse, fill=blue!10, minimum width=2.0cm, minimum height=4.0cm] at (CD1.center) {};
+    \node[font=\footnotesize\bfseries, blue!60!black] at ([yshift=-1.2cm]CD1.center) {$\text{Im}(C)$};
+
+    % Sorteio do y (Acertou a imagem)
+    \node[circle, fill=black, inner sep=1.5pt, label=right:{$y$}] (y1) at ([yshift=0.5cm]CD1.center) {};
+    \node[left=0.6cm of y1, font=\footnotesize\bfseries, black!70] (sorteia1) {Sorteia};
+    \draw[->, thick, black!70, shorten >=2pt] (sorteia1) -- (y1);
+    
+    % Legenda do resultado
+    \node[below=0.2cm of CD1.south, font=\small, blue!70!black] {$y \in \text{Im}(C)$};
+
+
+    % ================= CASO SMALL =================
+    \node[ellipse, draw, thick, minimum width=2.2cm, minimum height=4.2cm, right=of CD1] (CD2) {};
+    \node[above=0.1cm of CD2.north] {$\mathcal{CD}$ (Caso Pequeno)};
+    
+    % Imagem restrita
+    \node[ellipse, fill=red!10, minimum width=1.4cm, minimum height=1.0cm] (Im2) at ([yshift=-1.0cm]CD2.center) {};
+    \node[font=\footnotesize\bfseries, red!60!black] at (Im2.center) {$\text{Im}(C)$};
+
+    % Sorteio do y (Caiu no vazio)
+    \node[circle, fill=black, inner sep=1.5pt, label=right:{$y$}] (y2) at ([yshift=0.8cm]CD2.center) {};
+    \node[left=0.6cm of y2, font=\footnotesize\bfseries, black!70] (sorteia2) {Sorteia};
+    \draw[->, thick, black!70, shorten >=2pt] (sorteia2) -- (y2);
+
+    % Legenda do resultado
+    \node[below=0.2cm of CD2.south, font=\small, red!70!black] {$y \notin \text{Im}(C)$ (Vazio)};
+
+\end{tikzpicture}

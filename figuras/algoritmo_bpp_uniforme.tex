@@ -1,0 +1,28 @@
+\begin{tikzpicture}[baseline=(current bounding box.center), node distance=4cm]
+
+    % --- Domínio (D) ---
+    \node[ellipse, draw, thick, minimum width=2.2cm, minimum height=4.2cm] (D) {};
+    \node[above=0.1cm of D.north] {$D$};
+
+    % --- Contradomínio (CD) - Caso Uniforme ---
+    % O preenchimento azul indica que a Imagem abrange todo o contradomínio
+    \node[ellipse, draw, thick, fill=blue!10, minimum width=2.2cm, minimum height=4.2cm, right=of D] (CD) {};
+    \node[above=0.1cm of CD.north] {$\mathcal{CD} = \text{Im}(C)$};
+
+    % Pontos únicos para manter a simplicidade extrema
+    \node[circle, fill=black, inner sep=1.2pt, label=left:{$r'$}] (r) at (D.center) {};
+    \node[circle, fill=black, inner sep=1.2pt, label=right:{$y$}] (y) at (CD.center) {};
+
+    % --- Passo 1: Sorteio no Contradomínio ---
+    \node[right=1.2cm of y, font=\small\bfseries, black!70] (step1) {1. Sorteia};
+    %\draw[->, thick, black!70, shorten >=3pt] (step1) -- (y);
+
+    % --- Passo 2: Oráculo busca a pré-imagem ---
+    \draw[<-, thick, dashed, red!70!black, shorten >=3pt, shorten <=3pt] 
+        (r) to[bend left=25] node[above, font=\small] {2. $N^{\mathsf{MCSP}}$ acha $r'$} (y);
+
+    % --- Passo 3: Verificação do Algoritmo ---
+    \draw[->, thick, blue!70!black, shorten >=3pt, shorten <=3pt] 
+        (r) to[bend right=25] node[below, font=\small] {3. Verifica $C(r') = y$} (y);
+
+\end{tikzpicture}

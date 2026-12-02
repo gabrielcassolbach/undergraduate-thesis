@@ -1,0 +1,44 @@
+\begin{tikzpicture}[baseline=(current bounding box.center), node distance=3.5cm]
+    % --- Domínio (D) com n=3 (8 elementos) ---
+    \node[ellipse, draw, thick, minimum width=2.2cm, minimum height=5.5cm] (D) {};
+    \node[above=0.1cm of D.north] {$D = \{0,1\}^3$};
+
+    % Elementos binários do Domínio
+    \node (d1) at ([yshift= 2.1cm]D.center) {\texttt{000}};
+    \node (d2) at ([yshift= 1.5cm]D.center) {\texttt{001}};
+    \node (d3) at ([yshift= 0.9cm]D.center) {\texttt{010}};
+    \node (d4) at ([yshift= 0.3cm]D.center) {\texttt{011}};
+    \node (d5) at ([yshift=-0.3cm]D.center) {\texttt{100}};
+    \node (d6) at ([yshift=-0.9cm]D.center) {\texttt{101}};
+    \node (d7) at ([yshift=-1.5cm]D.center) {\texttt{110}};
+    \node (d8) at ([yshift=-2.1cm]D.center) {\texttt{111}};
+
+    % --- Contradomínio (CD) com m=2 (4 elementos) ---
+    % Sem preenchimento global, pois a imagem não cobre tudo
+    \node[ellipse, draw, thick, minimum width=2.0cm, minimum height=4.2cm, right=of D] (CD) {};
+    \node[above=0.1cm of CD.north] {$\mathcal{CD} = \{0,1\}^2$};
+
+    % --- Região da Imagem (Pequena, focada em 1 elemento) ---
+    % Desenhada antes do texto para ficar no fundo
+    \node[ellipse, fill=red!15, minimum width=1.4cm, minimum height=0.8cm] (Im) at ([yshift=0.5cm]CD.center) {};
+    
+    % Elementos binários do Contradomínio
+    \node (c1) at ([yshift= 1.5cm]CD.center) {\texttt{00}};
+    \node (c2) at ([yshift= 0.5cm]CD.center) {\texttt{01}}; % Este será o alvo
+    \node (c3) at ([yshift=-0.5cm]CD.center) {\texttt{10}};
+    \node (c4) at ([yshift=-1.5cm]CD.center) {\texttt{11}};
+
+    % --- Mapeamento Small (Colisão maciça em '01') ---
+    \draw[->, thick, shorten >=2pt, shorten <=2pt, black!50] (d1) -- (c2);
+    \draw[->, thick, shorten >=2pt, shorten <=2pt, black!50] (d2) -- (c2);
+    \draw[->, thick, shorten >=2pt, shorten <=2pt, black!50] (d3) -- (c2);
+    \draw[->, thick, shorten >=2pt, shorten <=2pt, black!50] (d4) -- (c2);
+    \draw[->, thick, shorten >=2pt, shorten <=2pt, black!50] (d5) -- (c2);
+    \draw[->, thick, shorten >=2pt, shorten <=2pt, black!50] (d6) -- (c2);
+    \draw[->, thick, shorten >=2pt, shorten <=2pt, black!50] (d7) -- (c2);
+    \draw[->, thick, shorten >=2pt, shorten <=2pt, black!50] (d8) -- (c2);
+
+    % --- Rótulo da Imagem (À direita) ---
+    \node[right=0.4cm of CD, font=\small\bfseries, red!70!black, align=center] {$\text{Im}(C)$ restrita \\ ($\le 1/3$)};
+
+\end{tikzpicture}

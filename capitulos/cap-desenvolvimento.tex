@@ -1,0 +1,277 @@
+\chapter{Resultados}
+\label{cap:desenvolvimento}
+
+Este capítulo apresenta os resultados centrais da pesquisa, demonstrando como o acesso a um oráculo MCSP permite classificar instâncias do problema Uniforme-ou-Pequeno (US) em classes de complexidade probabilísticas. A análise é dividida em dois cenários: o caso em que as dimensões do circuito são iguais ($n = m$) e o caso geral ($n \geq m$). Para cada cenário, apresenta-se a intuição do problema, o algoritmo de decisão proposto e a demonstração formal da classe de complexidade correspondente.
+
+\section{O Problema $\mathsf{US}$ para Dimensões Equivalentes ($n=m$)}
+
+\paragraph*{Intuição Matemática via Estrutura de Colisões}
+
+A ideia central do algoritmo é explorar a presença ou ausência de colisões utilizando o inversor via oráculo $N^{\mathsf{MCSP}}$. Primeiramente, observemos o comportamento do Circuito nos dois casos possíveis:
+
+\begin{enumerate}
+\item No caso \textit{Uniforme}: A distribuição é uniforme, o que significa que o circuito se comporta como uma bijeção. Cada elemento da saída possui uma pré-imagem única, logo as setas nunca se chocam:
+
+\begin{figure}[H]
+    \centering
+    \caption{Caso Uniforme ($n = m$).}
+    \label{fig:caso_uniforme_eq}
+    \input{figuras/caso_uniforme}
+\end{figure}
+
+\item No caso \textit{Pequeno}: O suporte é restrito ($|\text{sup}(X)| \le 2^m/3$). Pelo Princípio da Casa de Pombos, o circuito é forçado a criar colisões:
+
+\begin{figure}[H]
+    \centering
+    \caption{Caso Pequeno ($n = m$).}
+    \label{fig:caso_pequeno_eq}
+    \input{figuras/caso_pequeno}
+\end{figure}
+\end{enumerate}
+
+O inversor pode encontrar colisões porque ele não faz distinção caso mais de um elemento do domínio leve à mesma imagem. Como o oráculo recebe apenas o valor de saída $y$, ele busca uma pré-imagem válida, sem saber qual $r$ foi originalmente sorteado pelo algoritmo. Para ilustrar esse comportamento, o diagrama abaixo demonstra a ação do algoritmo $N^{\mathsf{MCSP}}$:
+
+
+\begin{figure}[H]
+    \centering
+    \caption{Funcionamento do inversor $N^{\mathsf{MCSP}}$.}
+    \label{fig:inversor_mcsp}
+    \input{figuras/inversor_mcsp}
+\end{figure}
+
+Assim, o nosso algoritmo atua como um detector de colisões: ele sorteia uma entrada $r$, olha para a saída $y = C(r)$, e usa o oráculo $N^{\text{MCSP}}$ para tentar achar uma outra pré-imagem $r' \neq r$ que também resulte em $y$. Se encontrar, ele possui certeza que o Circuito satisfaz a promessa \textit{Pequeno}.
+
+\begin{figure}[H]
+    \centering
+    \caption{Funcionamento do algoritmo para $n = m$.}
+    \label{fig:algoritmo_us_eq}
+    \input{figuras/algoritmo_us_n=m}
+\end{figure}
+
+\paragraph*{Algoritmo e Prova de Pertinência a $\mathsf{co\text{-}RP}^{\mathsf{MCSP}}$}
+\begin{teorema}
+$\mathsf{US}_{n=m} \in \mathsf{co\text{-}RP}^{\mathsf{MCSP}}$
+\end{teorema}
+\begin{demonstracao}
+Seja $C: \{0, 1\}^n \to \{0, 1\}^m$ um circuito booleano de tamanho $n$, com $n = m$, que codifica uma distribuição $X$, tal que $C$ satisfaz a promessa do problema $\mathsf{US}$, e $N^{\mathsf{MCSP}}$ o algoritmo do Teorema \ref{inv:mcsp}. Iremos demonstrar um algoritmo que resolve $\mathsf{US}$ com as condições da classe $\mathsf{co\text{-}RP}^{\mathsf{MCSP}}$.
+
+\noindent Entrada: O circuito booleano $C$. \\
+\noindent Saída: \texttt{"PEQUENO"} se $X \in \mathsf{US}_N$ (suporte pequeno), ou \texttt{"UNIFORME"} se $X \in \mathsf{US}_Y$ (uniforme).
+
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\Procedure{Decide-US-Equivalente}{$C$}
+    \For{$i = 1$ \textbf{até} $100 \cdot q(n)$} 
+        \State escolha $r \in \{0, 1\}^n$ e a fita aleatória $s \in \{0, 1\}^{p(n)}$ uniformemente e ao acaso
+        \State $y \gets C(r)$
+        \State $r' \gets N^{\mathsf{MCSP}}(C, y, s)$
+        \If{$C(r') = y \text{ e } r \neq r'$} 
+            \State \Return \texttt{"PEQUENO"}
+        \EndIf
+    \EndFor
+    \State \Return \texttt{"UNIFORME"}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textit{Corretude:}
+
+\begin{enumerate}
+    \item $X \in \mathsf{US}_Y$:
+    Queremos demonstrar que a probabilidade do algoritmo retornar \texttt{"UNIFORME"} é 1. Notemos que, como o algoritmo é uniforme e $n = m$, a imagem da função que descreve o circuito será igual ao contradomínio e que cada elemento da imagem estará associado a apenas uma pré-imagem. Isso implica que, mesmo que $N^{\mathsf{MCSP}}$ encontre $r'$ satisfazendo $C(r') = y$, $r$ será igual a $r'$, nunca satisfazendo o operador condicional da linha 6. Logo, o algoritmo sempre retornará \texttt{"UNIFORME"}, como queríamos.
+    
+    \item $X \in \mathsf{US}_N$:
+    Queremos demonstrar que a probabilidade do algoritmo retornar \texttt{"PEQUENO"} é $\ge 2/3$. Notemos que no máximo $1/3$ das imagens possíveis são produzidas pelo circuito e que $N^{\mathsf{MCSP}}$ encontra uma pré-imagem com probabilidade $\ge \frac{1}{q(n)}$. Além disso, notemos que o algoritmo retorna \textit{falso} se encontrar $r' \neq r$ tal que $C(r') = C(r)$.
+   
+    \noindent Probabilidade em 1 Iteração ($\Pr[S]$):
+    
+    Seja $S$ o evento de encontrar $r' \neq r$ tal que $C(r') = C(r)$ em uma única tentativa. Pela Lei da Probabilidade Total, particionando o sorteio de $r$ entre não possuir colisão ($E_{\text{sem}}$) e possuir ao menos uma colisão ($E_{\text{col}}$):
+    \[
+    \Pr[S] = \Pr[S \mid E_{\text{sem}}] \cdot \Pr[E_{\text{sem}}] + \Pr[S \mid E_{\text{col}}] \cdot \Pr[E_{\text{col}}]
+    \]
+    
+    Como $\Pr[S \mid E_{\text{sem}}] = 0$ (é impossível encontrar uma colisão quando ela não existe no domínio), o primeiro termo se anula. 
+
+    Para calcular o limitante inferior de $\Pr[E_{\text{col}}]$, analisamos o evento complementar $E_{\text{sem}}$ (sortear $r$ sem colisão). Um elemento $r \in \{0,1\}^n$ não possui colisão se for a única pré-imagem de $C(r)$, isto é, $|C^{-1}(C(r))| = 1$.
+
+    Como cada imagem com pré-imagem única fornece no máximo 1 entrada $r$, o total de elementos sem colisão é limitado pelo tamanho total da imagem $|\text{Im}(C)| \le \frac{1}{3} 2^n$. Assim:
+    \[
+    \Pr[E_{\text{sem}}] = \frac{|\text{elementos sem colisão}|}{2^n} \le \frac{\frac{1}{3} 2^n}{2^n} = \frac{1}{3}
+    \]
+    
+    Pela regra do complementar:
+    \[
+    \Pr[E_{\text{col}}] = 1 - \Pr[E_{\text{sem}}] \ge 1 - \frac{1}{3} = \frac{2}{3}
+    \]
+
+    Para a probabilidade condicional $\Pr[S \mid E_{\text{col}}]$, observamos que, no caso $E_{\text{col}}$, a imagem $y = C(r)$ possui ao menos duas pré-imagens ($|C^{-1}(y)| \ge 2$), e que o oráculo $N^{\mathsf{MCSP}}$ recebe apenas $y$, sendo independente do $r$ específico que foi sorteado. Logo:
+    \[
+    \Pr[S \mid E_{\text{col}}] \ge \frac{1}{q(n)} \cdot \frac{1}{2}
+    \]
+   
+    Assim, sabendo que $\Pr[E_{\text{col}}] \ge \frac{2}{3}$ e $\Pr[S \mid E_{\text{col}}] \ge \frac{1}{2q(n)}$, temos que:
+    \[
+    \Pr[S] = \Pr[S \mid E_{\text{col}}] \cdot \Pr[E_{\text{col}}] \ge \frac{1}{2q(n)} \cdot \frac{2}{3} = \frac{1}{3q(n)}
+    \]
+    
+    \noindent Probabilidade em $K = 100q(n)$ Iterações:
+    
+    A probabilidade de sucesso do algoritmo (retornar \texttt{"PEQUENO"}) é o complementar de falhar em todas as $K$ tentativas independentes:
+    \[
+    \Pr[\text{Retornar \texttt{"PEQUENO"}}] = 1 - (1 - \Pr[S])^K \ge 1 - e^{-K \cdot \Pr[S]}
+    \]
+    
+    Substituindo a constante de iterações $K = 100q(n)$ e o limitante inferior de $\Pr[S] \ge \frac{1}{3q(n)}$ no expoente:
+    \[
+    \Pr[\text{Retornar \texttt{"PEQUENO"}}] \ge 1 - e^{-100q(n) \cdot \frac{1}{3q(n)}} = 1 - e^{-\frac{100}{3}}
+    \]
+    
+    Como $e^{-\frac{100}{3}} \approx 0$, temos que $1 - e^{-\frac{100}{3}} \gg 2/3$, concluindo que:
+    \[
+    \Pr[\text{Retornar \texttt{"PEQUENO"}}] \ge \frac{2}{3}
+    \]
+    
+    \item Complexidade de Tempo:
+    Queremos demonstrar que o algoritmo executa em tempo polinomial probabilístico. Notemos que, para um número polinomial de iterações do laço executado pelo algoritmo, todas as suas operações são também polinomiais e dependem dos bits aleatórios amostrados na linha 3. Assim, temos o que queríamos.
+    
+\end{enumerate}
+
+Assim, o algoritmo satisfaz as condições da classe $\mathsf{co\text{-}RP}^{\mathsf{MCSP}}$.
+\end{demonstracao}
+
+\section{O Problema $\mathsf{US}$ ($n \geq m$)}
+
+
+\paragraph*{Intuição Matemática via Amostragem no Contradomínio:}
+
+No cenário anterior, onde $n = m$, o caso \textit{Uniforme} implicava que o circuito se comportava como uma função bijetora e, portanto, livre de colisões. Entretanto, quando $n \neq m$ o domínio é estritamente maior que o contradomínio. Isso porque $n \ge m$ pela definição do problema $\textsf{US}$. Desse modo, as colisões ocorrem em ambos os casos. 
+
+\begin{figure}[H]
+    \centering
+    \caption{Caso Uniforme ($n \geq m$).}
+    \label{fig:caso_uniforme_dist}
+    \input{figuras/caso_uniforme_bpp.tex}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \caption{Caso Pequeno ($n \geq m$).}
+    \label{fig:caso_pequeno_dist}
+    \input{figuras/caso_pequeno_bpp.tex}
+\end{figure}
+
+Por causa disso, iremos utilizar outra abordagem para o algoritmo. Notemos que, caso sorteemos um elemento $y \in \mathcal{CD}$, esse elemento sempre pertencerá à imagem no Caso Uniforme e às vezes no Caso Pequeno.  
+
+\begin{figure}[H]
+    \centering
+    \caption{Relação entre o contradomínio e a imagem do circuito.}
+    \label{fig:cd_im_dist}
+    \input{figuras/cd_im_bpp.tex}
+\end{figure}
+
+A abordagem utilizada consiste em sortear um elemento $y \in \mathcal{CD}$ e utilizar o inversor 
+$N^{\mathsf{MCSP}}$ para tentar encontrar uma pré-imagem. Notemos que essa pré-imagem nem sempre existe no Caso Pequeno. No Caso Uniforme, como a imagem preenche praticamente todo o espaço de saída, sempre há uma pré-imagem e o algoritmo só depende da probabilidade do inversor a encontrar. Em contrapartida, no Caso Pequeno, a imagem restrita a no máximo um terço do contradomínio faz com que a grande maioria dos sorteios caia em regiões sem pré-imagem.
+
+
+\begin{figure}[H]
+    \centering
+    \caption{Execução do algoritmo no Caso Uniforme ($n \geq m$).}
+    \label{fig:alg_dist_uniforme}
+    \input{figuras/algoritmo_bpp_uniforme.tex}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \caption{Execução do algoritmo no Caso Pequeno ($n \geq m$).}
+    \label{fig:alg_dist_pequeno}
+    \input{figuras/algoritmo_bpp_pequeno.tex}
+\end{figure}
+
+Como o algoritmo pode errar em ambos os casos, dado que o inversor possui uma probabilidade de sucesso, um único sorteio fornece pouca confiabilidade estatística. Para contornar isso, o algoritmo repete esse procedimento $120 \cdot q(n)$ vezes, acumulando o número de sucessos na variável \textit{count}. Assim, existe uma probabilidade da variável \textit{count} assumir determinados valores em cada um dos casos, que é utilizada para a tomada de decisão. De forma mais específica, espera-se que, quando o circuito é uniforme, \textit{count} $\geq 120$ e, quando o circuito é pequeno,  \textit{count} $\leq 40$.
+
+\paragraph*{Algoritmo e Prova de Pertinência a \texorpdfstring{$\mathsf{BPP}^{\mathsf{MCSP}}$}{BPP^{MCSP}}}
+\begin{teorema}
+$\mathsf{US} \in \mathsf{BPP}^{\mathsf{MCSP}}$
+\end{teorema}
+
+\begin{demonstracao}
+Seja $C: \{0, 1\}^n \to \{0, 1\}^m$ um circuito booleano de tamanho $n$, com $n \neq m$, que codifica uma distribuição $X$, tal que $C$ satisfaz a promessa do problema $\mathsf{US}$, e $N^{\mathsf{MCSP}}$ o algoritmo do Teorema \ref{inv:mcsp}. Iremos demonstrar um algoritmo que resolve $\mathsf{US}$ com as condições da classe $\mathsf{BPP}^{\mathsf{MCSP}}$.
+
+\noindent Entrada: O circuito booleano $C$. \\
+\noindent Saída: \texttt{"PEQUENO"} se $X \in \mathsf{US}_N$ (suporte pequeno), ou \texttt{"UNIFORME"} se $X \in \mathsf{US}_Y$ (uniforme).
+
+
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\Procedure{Decide-US}{$C$}
+    \State $count \gets 0$
+    \For{$i = 1$ \textbf{até} $120 \cdot q(n)$} 
+        \State escolha $y \in \{0, 1\}^m$ e a fita aleatória $s \in \{0, 1\}^{p(n)}$ uniformemente e ao acaso
+        \State $r' \gets N^{\mathsf{MCSP}}(C, y, s)$
+        \If{$C(r') = y$} 
+            \State $count \gets count + 1$ 
+        \EndIf
+    \EndFor
+    \If{$count \ge 60$} 
+        \State \Return \texttt{"UNIFORME"}
+    \EndIf
+    
+    \State \Return \texttt{"PEQUENO"}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textit{Corretude:}
+Inicialmente, notemos que \textit{count} é uma variável aleatória discreta que pode ser decomposta em uma soma de variáveis aleatórias $X_i \in \{0, 1\}$, onde $X_i = 1$ indica um incremento na $i$-ésima iteração do algoritmo. 
+\[\text{count} = \sum_{i=1}^{120q(n)} X_i \in \{0, 1, \dots, 120 \cdot q(n)\}\]
+
+Aplicando a Definição de Esperança a cada $X_i$, temos:
+\[
+\mathbb{E}[X_i] = 1 \cdot \Pr(X_i = 1) + 0 \cdot \Pr(X_i = 0) = p
+\]
+
+Assim, utilizando o Teorema \ref{linearidade_esperanca}, a esperança da variável \textit{count} é dada por:
+\[
+\mathbb{E}[\text{count}] = \mathbb{E}\left[\sum_{i=1}^{120q(n)} X_i\right] = \sum_{i=1}^{120q(n)} \mathbb{E}[X_i] = 120q(n) \cdot p
+\]
+
+Quando o circuito é uniforme, a probabilidade $p$ de uma iteração qualquer do algoritmo incrementar o valor de $count$ é $\ge \frac{1}{q(n)}$, dado que a pré-imagem sempre existe. Quando o circuito é pequeno, essa probabilidade $p$ é $\frac{1}{q(n)}\cdot\frac{1}{3}$, dado que a imagem do circuito cobre no máximo um terço do espaço amostral, ou seja, $\Pr[y \in \text{Im}(C)] \le \frac{1}{3}$. Portanto:
+\[p \le \frac{1}{3} \cdot \frac{1}{q(n)} = \frac{1}{3q(n)}\]
+
+ Portanto, temos que, quando $X \in \mathsf{US}_Y$:
+\[
+\mathbb{E}[\text{count}] = 120q(n) \cdot p = 120q(n) \cdot \frac{1}{q(n)} \ge 120
+\]
+
+e, quando $X \in \mathsf{US}_N$:
+
+\[
+\mathbb{E}[\text{count}] = 120q(n) \cdot p = 120q(n) \cdot \frac{1}{q(n)} \cdot \frac{1}{3} \le 40 
+\]
+
+
+Como $\textit{count}$ é a soma de $120q(n)$ ensaios de Poisson independentes, podemos aplicar o Limite de Chernoff (Teorema \ref{teo:chernoff}) com um desvio fixo $\delta = 1/2$ para analisarmos o erro em ambos os cenários:
+\begin{align*}
+\Pr[\text{Erro}] &\le \Pr\left[|X - \mu| \ge \frac{1}{2}\mu\right] \\
+&\le 2 \exp\left( -\frac{\mu (1/2)^2}{3} \right) = 2 \exp\left( -\frac{\mu}{12} \right)
+\end{align*}
+
+Avaliando a probabilidade de falha para cada caso:
+
+\begin{itemize}
+    \item Caso Uniforme ($X \in \mathsf{US}_Y$): 
+    Com $\mu \ge 120$, o erro de falso negativo ($\text{count} < 60$) é estritamente limitado pelo evento com $\delta = 1/2$:
+    \[
+    \Pr[\text{count} < 60] < \Pr\left[|\text{count} - \mu| \ge \frac{1}{2}\mu\right] \le 2 e^{-10} \approx 0{,}01\% < \frac{1}{3}
+    \]
+    
+    \item Caso Suporte Pequeno ($X \in \mathsf{US}_N$): 
+    No pior caso ($\mu \le 40$), o erro de falso positivo ($\text{count} \ge 60$) corresponde a um desvio $\delta = 1/2$ acima da média:
+    \[
+    \Pr[\text{count} \ge 60] \le \Pr\left[|\text{count} - \mu| \ge \frac{1}{2}\mu\right] \le 2 e^{-10/3} \approx 7{,}14\% < \frac{1}{3}
+    \]
+\end{itemize}
+
+Como em ambos os casos a probabilidade de erro é estritamente menor que $1/3$, o algoritmo satisfaz a condição exigida. Por fim, como o número de iterações e todas as suas operações são polinomiais, o algoritmo satisfaz as condições da classe $\mathsf{BPP}^{\mathsf{MCSP}}$.
+\end{demonstracao}
